@@ -87,7 +87,27 @@ describe("FormImporter", () => {
     await wrapper.find("form").trigger("submit");
     await flushPromises();
 
-    expect(persistence.assets).toEqual([{ ...vm, name: "VM production", description: "" }]);
+    expect(persistence.assets).toEqual([{ ...vm, name: "VM production", description: "", regulatory: expect.any(Object) }]);
+    expect(persistence.assets[0]!.regulatory?.dataProtection).toEqual({ level: "art-9", comment: "" });
     expect(wrapper.find("button[type=submit]").text()).toBe("Save changes");
+  });
+
+  it("requires a comment when a regulatory level is lowered", async () => {
+    const persistence = memory([{ ...vm }]);
+    const wrapper = await mountForm(persistence);
+    await choose(wrapper, "editing", "hardware-vm");
+    await choose(wrapper, "regulatory.dataProtection.level", "no-personal-data");
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+    expect(wrapper.findAll(".error").map((error) => error.text())).toEqual(["A comment is required when Datenschutz differs from Art. 9 Daten"]);
+
+    await wrapper.find("textarea[name='regulatory.dataProtection.comment']").setValue("Only device inventory, no patient data");
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+    expect(persistence.assets[0]!.regulatory?.dataProtection).toEqual({
+      level: "no-personal-data",
+      comment: "Only device inventory, no patient data"
+    });
+    expect(persistence.assets[0]!.regulatory?.aiAct).toEqual({ level: "high", comment: "" });
   });
 });

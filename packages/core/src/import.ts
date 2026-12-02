@@ -1,13 +1,23 @@
 import { areNeighbouringTypes, type Asset, type NewAsset } from "./asset";
 import type { Persistence } from "./persistence";
+import { validateRegulatory, type RegulatoryKey } from "./regulatory";
 
-export type ValidationErrors = Partial<Record<"name" | "mainContact" | "responsible" | "supportContact" | "riskAssessment" | "relatedIds", string>>;
+export type ValidationErrors = Partial<
+  Record<"name" | "mainContact" | "responsible" | "supportContact" | "riskAssessment" | "relatedIds", string>
+> & {
+  regulatory?: Partial<Record<RegulatoryKey, string>>;
+};
 
 export class ValidationError extends Error {
   constructor(readonly errors: ValidationErrors) {
-    super(`Invalid asset: ${Object.values(errors).join(", ")}`);
+    super(`Invalid asset: ${messages(errors).join(", ")}`);
     this.name = "ValidationError";
   }
+}
+
+function messages(errors: ValidationErrors): string[] {
+  const { regulatory, ...fields } = errors;
+  return [...Object.values(fields), ...Object.values(regulatory ?? {})] as string[];
 }
 
 /** Creates and updates assets after checking them. The Form Importer is the first way to enter them. */
@@ -30,6 +40,8 @@ export function validateAsset(asset: NewAsset & { id?: string }, existing: Asset
     return !other || other.id === asset.id || !areNeighbouringTypes(asset.type, other.type);
   });
   if (invalid.length) errors.relatedIds = `Relations must point to existing assets of a neighbouring level: ${invalid.join(", ")}`;
+  const regulatory = validateRegulatory(asset.regulatory);
+  if (Object.keys(regulatory).length) errors.regulatory = regulatory;
   return errors;
 }
 

@@ -1,3 +1,5 @@
+import type { RegulatoryAssessment } from "./regulatory";
+
 /** Asset types, ordered by level: each level relates only to its direct neighbours. */
 export const ASSET_TYPES = ["hardware", "software", "service", "procedure"] as const;
 
@@ -21,6 +23,8 @@ export interface Asset {
   supportContact: Contact;
   riskAssessment: string;
   regulated: boolean;
+  /** Assessment per regulatory area. Areas that are missing count as the highest risk. */
+  regulatory?: RegulatoryAssessment;
   /** n:m relations to assets of a neighbouring level, for example software to hardware. */
   relatedIds: AssetId[];
 }
