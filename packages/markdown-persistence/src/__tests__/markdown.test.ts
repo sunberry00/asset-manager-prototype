@@ -28,6 +28,19 @@ describe("toMarkdown and fromMarkdown", () => {
     expect(fromMarkdown(toMarkdown(withoutDescription))).toEqual(withoutDescription);
   });
 
+  it("round-trip the regulatory assessment", () => {
+    const assessed: Asset = {
+      ...server,
+      regulatory: {
+        dataProtection: { level: "pseudonymous", comment: "Study IDs only" },
+        contracts: { choices: ["Werkvertrag"], comment: "Hosting by the university IT" }
+      }
+    };
+    const markdown = toMarkdown(assessed);
+    expect(markdown).toContain("regulatory:\n  dataProtection:\n    level: pseudonymous\n");
+    expect(fromMarkdown(markdown)).toEqual(assessed);
+  });
+
   it("reject Markdown without valid frontmatter", () => {
     expect(() => fromMarkdown("# Just a heading")).toThrow("no frontmatter");
     expect(() => fromMarkdown("---\nid: x\ntype: car\nname: Car\n---\n")).toThrow("known type");
