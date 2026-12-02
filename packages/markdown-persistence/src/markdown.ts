@@ -1,0 +1,25 @@
+import { ASSET_TYPES, type Asset } from "core";
+import { parse, stringify } from "yaml";
+
+const FRONTMATTER = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/;
+
+/** Writes an asset as Markdown: attributes and relations in the frontmatter, the description as body. */
+export function toMarkdown(asset: Asset): string {
+  const { description, ...attributes } = asset;
+  const body = description ? `\n${description.trim()}\n` : "";
+  return `---\n${stringify(attributes)}---\n${body}`;
+}
+
+/** Reads an asset written by toMarkdown. Throws if the frontmatter is missing or incomplete. */
+export function fromMarkdown(markdown: string): Asset {
+  const match = FRONTMATTER.exec(markdown);
+  if (!match) {
+    throw new Error("Markdown has no frontmatter");
+  }
+  const attributes = parse(match[1]!) as Omit<Asset, "description">;
+  if (typeof attributes?.id !== "string" || !ASSET_TYPES.includes(attributes.type) || typeof attributes.name !== "string") {
+    throw new Error("Frontmatter needs an id, a known type and a name");
+  }
+  const description = match[2]!.trim();
+  return { ...attributes, relatedIds: attributes.relatedIds ?? [], ...(description && { description }) };
+}
