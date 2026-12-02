@@ -9,6 +9,15 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: dependencies
+    ignore:
+      # From version 5 (primevue) and 8 (primeicons) PrimeUI ships under a
+      # commercial license that needs a license key, so stay on the MIT majors.
+      - dependency-name: "primevue"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@primeuix/themes"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "primeicons"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     patterns:

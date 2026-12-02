@@ -12,7 +12,10 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@primeuix/themes": "^2.0.3",
     "core": "workspace:*",
+    "primeicons": "^7.0.0",
+    "primevue": "^4.5.5",
     "vue": "^3.5.46"
   },
   "devDependencies": {
