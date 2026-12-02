@@ -17,11 +17,12 @@ export default defineConfig({
   test: {
     environment: "happy-dom",
     globals: false,
+    setupFiles: ["src/__tests__/setup.ts"],
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
       include: ["src/**/*.{ts,vue}"],
-      exclude: ["src/main.ts", "src/**/*.d.ts", "src/**/__tests__/**"]
+      exclude: ["src/main.ts", "src/theme.ts", "src/**/*.d.ts", "src/**/__tests__/**"]
     }
   }
 });
