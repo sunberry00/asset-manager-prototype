@@ -29,6 +29,7 @@
       "name": "web",
       "version": "0.0.0",
       "dependencies": {
+        "core": "workspace:*",
         "vue": "^3.5.46",
       },
       "devDependencies": {
