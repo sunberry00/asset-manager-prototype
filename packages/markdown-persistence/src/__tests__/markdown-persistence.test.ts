@@ -37,7 +37,9 @@ describe("MarkdownPersistence", () => {
 
     expect(created.id).toBe("hardware-redcap-server");
     expect(await persistence.load(created.id)).toEqual(created);
-    expect(await readFile(join(dataDir, "assets", "hardware-redcap-server.md"), "utf8")).toContain("name: REDCap Server");
+    expect(await readFile(join(dataDir, "assets", "hardware-redcap-server.md"), "utf8")).toMatch(
+      /^---\nid: hardware-redcap-server\ntype: hardware\nname: REDCap Server\n/
+    );
   });
 
   it("stores relations as references to the stable id of the other asset", async () => {
