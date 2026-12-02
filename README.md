@@ -91,7 +91,7 @@ docker compose down -v         # stop and delete the data
 The container binds to `127.0.0.1:3000` only and the existing reverse proxy on the VM forwards to it.
 
 1. Copy `docker-compose.yml` to the VM, for example to `/opt/atlas/`.
-2. Get the image: `docker compose pull` once it is published to GHCR, until then clone the repository on the VM and run `docker compose build`.
+2. Get the image with `docker compose pull`. Pin a version with `ATLAS_IMAGE=ghcr.io/sunberry00/asset-manager-prototype:<version>` in a `.env` file next to the compose file, see [Publishing an image](#publishing-an-image).
 3. Start it with `docker compose up -d` and check `docker compose ps` shows the service as `healthy`.
 4. Add a location to the reverse proxy that forwards to `http://127.0.0.1:3000` and allows only the internal network, for nginx:
 
@@ -115,6 +115,18 @@ The compose file reads these optional variables, for example from a `.env` file 
 | `ATLAS_IMAGE` | `ghcr.io/sunberry00/asset-manager-prototype:latest` | image to run                       |
 | `ATLAS_BIND`  | `127.0.0.1`                                         | host address, `0.0.0.0` exposes it |
 | `ATLAS_PORT`  | `3000`                                              | host port                          |
+
+## Publishing an image
+
+There are no GitHub releases, only versioned images. Pushing a tag `v<major>.<minor>.<patch>` on `main` starts `release.yml`. It runs the same checks as `verify.yml`, builds the image with `scripts/build-image.sh` and pushes it to GHCR as `ghcr.io/sunberry00/asset-manager-prototype:<version>` and `:latest`, with an SBOM and attestations of build provenance and the SBOM.
+
+```sh
+git switch main && git pull
+git tag -s v0.1.0 -m "v0.1.0"
+git push origin v0.1.0
+```
+
+Check the provenance of a pulled image with `gh attestation verify oci://ghcr.io/sunberry00/asset-manager-prototype:<version> --owner sunberry00`.
 
 ## License
 
