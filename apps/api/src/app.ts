@@ -62,6 +62,12 @@ async function readAsset(request: Request): Promise<NewAsset> {
     mainContact: contact(body.mainContact),
     responsible: contact(body.responsible),
     supportContact: contact(body.supportContact),
+    ...(Array.isArray(body.additionalContacts) && {
+      additionalContacts: body.additionalContacts.map((value: unknown) => ({
+        ...contact(value),
+        role: text((value as { role?: unknown } | null)?.role)
+      }))
+    }),
     riskAssessment: text(body.riskAssessment),
     relatedIds: Array.isArray(body.relatedIds) ? body.relatedIds.filter((id: unknown) => typeof id === "string") : [],
     ...(typeof body.regulatory === "object" && body.regulatory !== null && { regulatory: body.regulatory })

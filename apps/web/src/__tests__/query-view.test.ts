@@ -43,6 +43,14 @@ describe("QueryView", () => {
     expect(wrapper.find("a[href='mailto:PHP 8.4@example.org']").exists()).toBe(true);
   });
 
+  it("adds a column for further contacts when an asset has them", async () => {
+    assets[1]!.additionalContacts = [{ role: "Data protection officer", name: "DPO", email: "dpo@example.org" }];
+    const wrapper = await search("php 8.4");
+    expect(wrapper.findAll("th").map((cell) => cell.text())).toContain("Further contacts");
+    expect(wrapper.findAll("tbody tr")[1]!.findAll("td").at(-1)!.text()).toBe("Data protection officer: DPOdpo@example.org");
+    delete assets[1]!.additionalContacts;
+  });
+
   it("says when nothing matches or nothing depends on the match", async () => {
     expect((await search("Oracle")).text()).toContain("No assets found");
     expect((await search("Backup")).text()).toContain("No services or procedures depend on it");

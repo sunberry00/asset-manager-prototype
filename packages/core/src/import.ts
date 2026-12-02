@@ -3,7 +3,7 @@ import type { Persistence } from "./persistence";
 import { validateRegulatory, type RegulatoryKey } from "./regulatory";
 
 export type ValidationErrors = Partial<
-  Record<"name" | "mainContact" | "responsible" | "supportContact" | "riskAssessment" | "relatedIds", string>
+  Record<"name" | "mainContact" | "responsible" | "supportContact" | "riskAssessment" | "relatedIds" | "additionalContacts", string>
 > & {
   regulatory?: Partial<Record<RegulatoryKey, string>>;
 };
@@ -33,6 +33,8 @@ export function validateAsset(asset: NewAsset & { id?: string }, existing: Asset
   if (!asset.mainContact.name.trim()) errors.mainContact = "Main contact is required";
   if (!asset.responsible.name.trim()) errors.responsible = "Responsible person is required";
   if (!asset.supportContact.name.trim()) errors.supportContact = "Support contact is required";
+  const incomplete = (asset.additionalContacts ?? []).findIndex((contact) => !contact.role.trim() || !contact.name.trim());
+  if (incomplete >= 0) errors.additionalContacts = `Further contact ${incomplete + 1} needs a role and a name`;
   if (!asset.riskAssessment.trim()) errors.riskAssessment = "Risk assessment is required";
   const byId = new Map(existing.map((other) => [other.id, other]));
   const invalid = asset.relatedIds.filter((id) => {

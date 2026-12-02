@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { createQuery, type Contact, type Persistence, type QueryResult } from "core";
+import { createQuery, type Asset, type Contact, type Persistence, type QueryResult } from "core";
 import Button from "primevue/button";
 import Column from "primevue/column";
 import DataTable from "primevue/datatable";
@@ -74,6 +74,16 @@ async function search(): Promise<void> {
             </span>
           </template>
         </Column>
+        <Column v-if="[match, ...affected].some((asset) => asset.additionalContacts?.length)" header="Further contacts">
+          <template #body="{ data }">
+            <span v-for="(contact, index) in (data as Asset).additionalContacts" :key="index" class="contact">
+              <span
+                ><span class="role">{{ contact.role }}:</span> {{ contact.name }}</span
+              >
+              <a v-if="contact.email" :href="`mailto:${contact.email}`">{{ contact.email }}</a>
+            </span>
+          </template>
+        </Column>
       </DataTable>
     </Panel>
   </section>
@@ -118,6 +128,14 @@ async function search(): Promise<void> {
 .contact {
   display: flex;
   flex-direction: column;
+}
+
+.contact + .contact {
+  margin-top: 0.35rem;
+}
+
+.role {
+  color: var(--p-text-muted-color);
 }
 
 .contact a {

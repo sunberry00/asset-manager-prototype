@@ -35,6 +35,15 @@ describe("validateAsset", () => {
     expect(Object.keys(errors)).toEqual(["name", "mainContact", "riskAssessment"]);
   });
 
+  it("requires a role and a name for every further contact", () => {
+    const additionalContacts = [
+      { role: "Data protection officer", name: "DPO" },
+      { role: "", name: "Vendor", email: "support@vendor.example" }
+    ];
+    expect(validateAsset({ ...base, additionalContacts }, [])).toEqual({ additionalContacts: "Further contact 2 needs a role and a name" });
+    expect(validateAsset({ ...base, additionalContacts: additionalContacts.slice(0, 1) }, [])).toEqual({});
+  });
+
   it("rejects relations to unknown assets, distant levels and itself", () => {
     const errors = validateAsset({ ...base, id: "software-php", relatedIds: ["missing", procedure.id, "software-php"] }, [procedure]);
     expect(errors.relatedIds).toContain("missing, procedure-export, software-php");

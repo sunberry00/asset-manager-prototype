@@ -5,6 +5,7 @@ import {
   areNeighbouringTypes,
   defaultLevel,
   type RegulatoryArea,
+  type RoleContact,
   type RegulatoryAssessment,
   createImport,
   ValidationError,
@@ -31,7 +32,7 @@ const emit = defineEmits<{ saved: [asset: Asset] }>();
 const importer = createImport(props.persistence);
 const assets = ref<Asset[]>([]);
 const editingId = ref("");
-type Draft = NewAsset & { regulatory: Required<RegulatoryAssessment> };
+type Draft = NewAsset & { regulatory: Required<RegulatoryAssessment>; additionalContacts: RoleContact[] };
 
 const draft = ref<Draft>(emptyAsset());
 const errors = ref<ValidationErrors>({});
@@ -74,9 +75,18 @@ function emptyAsset(): Draft {
     responsible: contact(),
     supportContact: contact(),
     riskAssessment: "",
+    additionalContacts: [],
     regulatory: fullAssessment(),
     relatedIds: []
   };
+}
+
+function addContact(): void {
+  draft.value.additionalContacts.push({ role: "", name: "", email: "" });
+}
+
+function removeContact(index: number): void {
+  draft.value.additionalContacts.splice(index, 1);
 }
 
 async function refresh(): Promise<void> {
@@ -92,7 +102,12 @@ function edit(): void {
 }
 
 async function save(): Promise<void> {
-  const asset = { ...draft.value, relatedIds: draft.value.relatedIds.filter((id) => relationOptions.value.some((other) => other.id === id)) };
+  const { additionalContacts, ...rest } = draft.value;
+  const asset: NewAsset = {
+    ...rest,
+    ...(additionalContacts.length && { additionalContacts }),
+    relatedIds: draft.value.relatedIds.filter((id) => relationOptions.value.some((other) => other.id === id))
+  };
   try {
     const saved = editingId.value ? await importer.update({ ...asset, id: editingId.value }) : await importer.create(asset);
     errors.value = {};
@@ -165,6 +180,45 @@ onMounted(refresh);
             <Message v-if="errors[key]" class="error" severity="error" size="small" variant="simple">{{ errors[key] }}</Message>
           </div>
         </div>
+        <h3 v-if="draft.additionalContacts.length" class="further">Further contacts</h3>
+        <div v-for="(contact, index) in draft.additionalContacts" :key="index" class="further-contact">
+          <InputText
+            v-model="contact.role"
+            :name="`additionalContacts.${index}.role`"
+            placeholder="Role, for example data protection officer"
+            :aria-label="`Further contact ${index + 1} role`"
+            :invalid="!!errors.additionalContacts && !contact.role.trim()"
+            fluid
+          />
+          <InputText
+            v-model="contact.name"
+            :name="`additionalContacts.${index}.name`"
+            placeholder="Name"
+            :aria-label="`Further contact ${index + 1} name`"
+            :invalid="!!errors.additionalContacts && !contact.name.trim()"
+            fluid
+          />
+          <InputText
+            v-model="contact.email"
+            :name="`additionalContacts.${index}.email`"
+            type="email"
+            placeholder="Email"
+            :aria-label="`Further contact ${index + 1} email`"
+            fluid
+          />
+          <Button
+            icon="pi pi-trash"
+            severity="secondary"
+            text
+            :aria-label="`Remove further contact ${index + 1}`"
+            class="remove-contact"
+            @click="removeContact(index)"
+          />
+        </div>
+        <Message v-if="errors.additionalContacts" class="error" severity="error" size="small" variant="simple">{{
+          errors.additionalContacts
+        }}</Message>
+        <Button label="Add contact" icon="pi pi-plus" severity="secondary" outlined size="small" class="add-contact" @click="addContact" />
       </Fieldset>
 
       <RegulatoryFieldset v-model="draft.regulatory" :errors="errors.regulatory" />
@@ -256,6 +310,25 @@ label,
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.further {
+  font-size: 1em;
+  font-weight: 500;
+  color: var(--p-text-color);
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.further-contact {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.add-contact {
+  margin-top: 0.75rem;
 }
 
 .inline {
