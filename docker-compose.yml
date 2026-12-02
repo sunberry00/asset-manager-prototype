@@ -1,0 +1,29 @@
+# Test runtime for the Atlas prototype: one container serves the API and the
+# web app, the assets live as Markdown files in a named volume.
+#
+# Local:   docker compose up -d --build
+# Test VM: see "Test runtime" in README.md
+services:
+  atlas:
+    image: ${ATLAS_IMAGE:-ghcr.io/sunberry00/asset-manager-prototype:latest}
+    build: .
+    restart: unless-stopped
+    # Only reachable from the host itself by default; the reverse proxy on
+    # the test VM forwards to this port. Set ATLAS_BIND=0.0.0.0 to expose it.
+    ports:
+      - "${ATLAS_BIND:-127.0.0.1}:${ATLAS_PORT:-3000}:3000"
+    volumes:
+      - atlas-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - "const r = await fetch('http://localhost:3000/api/assets'); process.exit(r.ok ? 0 : 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  atlas-data:
