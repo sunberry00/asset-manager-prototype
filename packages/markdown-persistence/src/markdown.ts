@@ -3,11 +3,11 @@ import { parse, stringify } from "yaml";
 
 const FRONTMATTER = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/;
 
-/** Writes an asset as Markdown: attributes and relations in the frontmatter, the description as body. */
+/** Writes an asset as Markdown: id, type and name first in the frontmatter, the description as body. */
 export function toMarkdown(asset: Asset): string {
-  const { description, ...attributes } = asset;
+  const { description, id, type, name, ...attributes } = asset;
   const body = description ? `\n${description.trim()}\n` : "";
-  return `---\n${stringify(attributes)}---\n${body}`;
+  return `---\n${stringify({ id, type, name, ...attributes })}---\n${body}`;
 }
 
 /** Reads an asset written by toMarkdown. Throws if the frontmatter is missing or incomplete. */
