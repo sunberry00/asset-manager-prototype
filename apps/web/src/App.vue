@@ -1,9 +1,14 @@
 <script setup lang="ts">
-const title = "asset-manager-prototype";
+import { ApiPersistence } from "./api-persistence";
+import FormImporter from "./components/FormImporter.vue";
+
+const persistence = new ApiPersistence();
 </script>
 
 <template>
   <main>
-    <h1>{{ title }}</h1>
+    <h1>Atlas</h1>
+    <h2>Register asset</h2>
+    <FormImporter :persistence="persistence" />
   </main>
 </template>
