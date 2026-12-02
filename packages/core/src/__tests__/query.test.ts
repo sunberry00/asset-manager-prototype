@@ -5,7 +5,7 @@ import { createQuery } from "../query";
 
 function asset(id: string, type: AssetType, name: string, relatedIds: string[] = []): Asset {
   const contact = { name: `${name} admin` };
-  return { id, type, name, mainContact: contact, responsible: contact, supportContact: contact, riskAssessment: "", regulated: false, relatedIds };
+  return { id, type, name, mainContact: contact, responsible: contact, supportContact: contact, riskAssessment: "", relatedIds };
 }
 
 // Relations are stored on either side on purpose, to check that both directions count.

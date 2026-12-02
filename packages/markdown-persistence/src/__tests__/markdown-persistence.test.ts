@@ -15,7 +15,6 @@ function asset(overrides: Partial<NewAsset>): NewAsset {
     responsible: contact,
     supportContact: contact,
     riskAssessment: "Low",
-    regulated: false,
     relatedIds: [],
     ...overrides
   };

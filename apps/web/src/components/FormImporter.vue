@@ -21,7 +21,6 @@ import Message from "primevue/message";
 import Select from "primevue/select";
 import Tag from "primevue/tag";
 import Textarea from "primevue/textarea";
-import ToggleSwitch from "primevue/toggleswitch";
 import { computed, onMounted, ref } from "vue";
 import { TYPE_SEVERITY } from "../asset-type";
 import RegulatoryFieldset from "./RegulatoryFieldset.vue";
@@ -75,7 +74,6 @@ function emptyAsset(): Draft {
     responsible: contact(),
     supportContact: contact(),
     riskAssessment: "",
-    regulated: false,
     regulatory: fullAssessment(),
     relatedIds: []
   };
@@ -185,10 +183,6 @@ onMounted(refresh);
               fluid
             />
             <Message v-if="errors.riskAssessment" class="error" severity="error" size="small" variant="simple">{{ errors.riskAssessment }}</Message>
-          </div>
-          <div class="inline wide">
-            <ToggleSwitch v-model="draft.regulated" input-id="regulated" name="regulated" />
-            <label for="regulated">Regulated, for example under the Medical Device Regulation</label>
           </div>
         </div>
       </Fieldset>

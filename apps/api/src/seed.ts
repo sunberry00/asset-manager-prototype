@@ -26,16 +26,14 @@ export const SEED: SeedAsset[] = [
     type: "hardware",
     name: "REDCap VM production",
     contacts: [sysadmin, dataManager, serviceDesk],
-    riskAssessment: "Outage stops data entry in all running studies.",
-    regulated: false
+    riskAssessment: "Outage stops data entry in all running studies."
   },
   {
     key: "vm-test",
     type: "hardware",
     name: "REDCap VM test",
     contacts: [sysadmin, dataManager, serviceDesk],
-    riskAssessment: "Outage only delays testing of updates.",
-    regulated: false
+    riskAssessment: "Outage only delays testing of updates."
   },
   {
     key: "apache",
@@ -43,7 +41,6 @@ export const SEED: SeedAsset[] = [
     name: "Apache HTTP Server 2.4",
     contacts: [sysadmin, dataManager, serviceDesk],
     riskAssessment: "Exposed to the network, patch promptly.",
-    regulated: false,
     relatedKeys: vms
   },
   {
@@ -52,7 +49,6 @@ export const SEED: SeedAsset[] = [
     name: "PHP 8.4",
     contacts: [sysadmin, dataManager, serviceDesk],
     riskAssessment: "Runs REDCap, vulnerabilities affect all study data.",
-    regulated: false,
     relatedKeys: vms
   },
   {
@@ -61,7 +57,6 @@ export const SEED: SeedAsset[] = [
     name: "MariaDB 11.4",
     contacts: [dba, dataManager, serviceDesk],
     riskAssessment: "Holds all study data, needs backups and restricted access.",
-    regulated: false,
     relatedKeys: vms
   },
   {
@@ -70,7 +65,6 @@ export const SEED: SeedAsset[] = [
     name: "REDCap 15.0",
     contacts: [redcapAdmin, dataManager, serviceDesk],
     riskAssessment: "Electronic data capture for clinical studies.",
-    regulated: false,
     relatedKeys: vms
   },
   {
@@ -80,7 +74,6 @@ export const SEED: SeedAsset[] = [
     description: "Electronic data capture and data management for studies, based on REDCap.",
     contacts: [redcapAdmin, dataManager, serviceDesk],
     riskAssessment: "Studies cannot record data while the service is down.",
-    regulated: true,
     relatedKeys: ["apache", "php", "mariadb", "redcap"]
   },
   {
@@ -89,7 +82,6 @@ export const SEED: SeedAsset[] = [
     name: "Study data capture",
     contacts: [studyLead, dataManager, redcapAdmin],
     riskAssessment: "Missed visits must be documented on paper.",
-    regulated: true,
     relatedKeys: ["data-management"]
   },
   {
@@ -98,7 +90,6 @@ export const SEED: SeedAsset[] = [
     name: "Data export for analysis",
     contacts: [dataManager, dataManager, redcapAdmin],
     riskAssessment: "Exports can wait a few days.",
-    regulated: false,
     relatedKeys: ["data-management"]
   },
   {
@@ -107,7 +98,6 @@ export const SEED: SeedAsset[] = [
     name: "Backup and restore of study data",
     contacts: [dba, dataManager, serviceDesk],
     riskAssessment: "A failed backup risks losing study data.",
-    regulated: true,
     relatedKeys: ["data-management"]
   }
 ];

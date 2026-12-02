@@ -21,5 +21,7 @@ export function fromMarkdown(markdown: string): Asset {
     throw new Error("Frontmatter needs an id, a known type and a name");
   }
   const description = match[2]!.trim();
+  // Files written before the regulatory assessment may still carry the flag it replaced.
+  delete (attributes as { regulated?: boolean }).regulated;
   return { ...attributes, relatedIds: attributes.relatedIds ?? [], ...(description && { description }) };
 }

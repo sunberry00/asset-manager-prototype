@@ -13,7 +13,6 @@ const vm: Asset = {
   responsible: contact,
   supportContact: contact,
   riskAssessment: "Low",
-  regulated: false,
   relatedIds: []
 };
 

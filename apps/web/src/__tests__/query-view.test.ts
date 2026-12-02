@@ -12,7 +12,6 @@ function asset(id: string, type: AssetType, relatedIds: string[] = []): Asset {
     responsible: { name: `${id} lead` },
     supportContact: { name: "Helpdesk" },
     riskAssessment: "",
-    regulated: false,
     relatedIds
   };
 }

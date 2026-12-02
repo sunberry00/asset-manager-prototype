@@ -22,7 +22,6 @@ export interface Asset {
   responsible: Contact;
   supportContact: Contact;
   riskAssessment: string;
-  regulated: boolean;
   /** Assessment per regulatory area. Areas that are missing count as the highest risk. */
   regulatory?: RegulatoryAssessment;
   /** n:m relations to assets of a neighbouring level, for example software to hardware. */

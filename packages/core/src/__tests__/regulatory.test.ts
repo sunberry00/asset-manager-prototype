@@ -39,7 +39,6 @@ describe("regulatory assessment", () => {
       responsible: contact,
       supportContact: contact,
       riskAssessment: "Low",
-      regulated: false,
       relatedIds: []
     };
     expect(validateAsset({ ...asset, regulatory: { aiAct: { level: "no-ai" } } }, [])).toEqual({
