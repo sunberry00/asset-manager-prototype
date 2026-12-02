@@ -12,8 +12,12 @@ services:
     # the test VM forwards to this port. Set ATLAS_BIND=0.0.0.0 to expose it.
     ports:
       - "${ATLAS_BIND:-127.0.0.1}:${ATLAS_PORT:-3000}:3000"
+    # The Markdown files outlive the container: stop, restart, down and a new
+    # image keep them. Only `docker compose down -v` deletes the named volume.
+    # Set ATLAS_DATA to a host directory, owned by uid 1000, to keep the files
+    # there instead, for example ATLAS_DATA=/opt/atlas/data.
     volumes:
-      - atlas-data:/data
+      - ${ATLAS_DATA:-atlas-data}:/data
     healthcheck:
       test:
         - CMD
@@ -27,3 +31,6 @@ services:
 
 volumes:
   atlas-data:
+    # A fixed name, so the data stays the same when the compose file moves to
+    # another directory, which would otherwise change the project name.
+    name: atlas-data

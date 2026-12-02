@@ -82,8 +82,8 @@ Prerequisites: Docker with the compose plugin.
 docker compose up -d --build   # build the image and start it
 open http://localhost:3000     # or xdg-open
 docker compose logs -f         # follow the logs
-docker compose down            # stop, the volume keeps the data
-docker compose down -v         # stop and delete the data
+docker compose down            # stop and remove the container, the data stays
+docker compose down -v         # stop and delete the data as well
 ```
 
 ### On the IMI test VM
@@ -108,13 +108,28 @@ The container binds to `127.0.0.1:3000` only and the existing reverse proxy on t
 
 To update, run `docker compose pull` (or `build`) and `docker compose up -d`; the data stays in the volume. To back it up, copy the Markdown files out of the container: `docker compose cp atlas:/data ./atlas-backup`.
 
+### Where the data lives
+
+The Markdown files of the assets outlive the container. Stopping, restarting, removing it with `docker compose down`, a reboot of the host and a new image all keep them. Only `docker compose down -v` or `docker volume rm atlas-data` delete them.
+
+By default they live in the Docker volume `atlas-data`. It has a fixed name, so moving the compose file to another directory does not start with an empty one. To keep the files in a directory of the host instead, for example to back them up with the rest of the VM or to read them directly, set `ATLAS_DATA`. The container runs as uid 1000, so that user must own the directory:
+
+```sh
+sudo mkdir -p /opt/atlas/data && sudo chown 1000:1000 /opt/atlas/data
+echo "ATLAS_DATA=/opt/atlas/data" >> .env
+docker compose up -d
+```
+
+Without compose, always mount the data: `docker run -v atlas-data:/data ...`. Without `-v` Docker keeps the files in an anonymous volume, which `docker run --rm` deletes together with the container.
+
 The compose file reads these optional variables, for example from a `.env` file next to it:
 
-| Variable      | Default                                             | Purpose                            |
-| ------------- | --------------------------------------------------- | ---------------------------------- |
-| `ATLAS_IMAGE` | `ghcr.io/sunberry00/asset-manager-prototype:latest` | image to run                       |
-| `ATLAS_BIND`  | `127.0.0.1`                                         | host address, `0.0.0.0` exposes it |
-| `ATLAS_PORT`  | `3000`                                              | host port                          |
+| Variable      | Default                                             | Purpose                                              |
+| ------------- | --------------------------------------------------- | ---------------------------------------------------- |
+| `ATLAS_IMAGE` | `ghcr.io/sunberry00/asset-manager-prototype:latest` | image to run                                         |
+| `ATLAS_BIND`  | `127.0.0.1`                                         | host address, `0.0.0.0` exposes it                   |
+| `ATLAS_PORT`  | `3000`                                              | host port                                            |
+| `ATLAS_DATA`  | `atlas-data`                                        | volume name or host directory for the Markdown files |
 
 ## Publishing an image
 
