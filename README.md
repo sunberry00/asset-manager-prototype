@@ -126,7 +126,13 @@ git tag -s v0.1.0 -m "v0.1.0"
 git push origin v0.1.0
 ```
 
-Check the provenance of a pulled image with `gh attestation verify oci://ghcr.io/sunberry00/asset-manager-prototype:<version> --owner sunberry00`.
+Check the provenance of a pulled image as below. The attestations are signed by the shared workflow in aktin-github-scripts, not by a workflow of this repository, so the check needs `--signer-workflow`. Add `--predicate-type https://cyclonedx.org/bom` to check the SBOM attestation.
+
+```sh
+gh attestation verify oci://ghcr.io/sunberry00/asset-manager-prototype:<version> \
+  --owner sunberry00 \
+  --signer-workflow aktin/aktin-github-scripts/.github/workflows/build-publish-image.yml
+```
 
 ## License
 
