@@ -11,7 +11,6 @@ const server: Asset = {
   responsible: { name: "John Roe" },
   supportContact: { name: "IT Helpdesk", email: "helpdesk@example.org" },
   riskAssessment: "Outage stops data entry for running studies.",
-  regulated: false,
   relatedIds: []
 };
 
@@ -39,6 +38,10 @@ describe("toMarkdown and fromMarkdown", () => {
     const markdown = toMarkdown(assessed);
     expect(markdown).toContain("regulatory:\n  dataProtection:\n    level: pseudonymous\n");
     expect(fromMarkdown(markdown)).toEqual(assessed);
+  });
+
+  it("drop the regulated flag of older files", () => {
+    expect(fromMarkdown(toMarkdown({ ...server, regulated: true } as Asset))).toEqual(server);
   });
 
   it("reject Markdown without valid frontmatter", () => {

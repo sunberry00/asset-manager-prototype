@@ -1,4 +1,4 @@
-import { AssetNotFoundError, type Asset } from "core";
+import { AssetNotFoundError, ValidationError, type Asset } from "core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiPersistence } from "../api-persistence";
 
@@ -11,7 +11,6 @@ const vm: Asset = {
   responsible: contact,
   supportContact: contact,
   riskAssessment: "Low",
-  regulated: false,
   relatedIds: []
 };
 
@@ -47,7 +46,14 @@ describe("ApiPersistence", () => {
     expect(await api.load(vm.id)).toEqual(vm);
   });
 
+  it("turns validation errors of the API into a ValidationError", async () => {
+    respond(400, { error: "Invalid asset", errors: { name: "Name is required" } });
+    await expect(api.update(vm)).rejects.toEqual(new ValidationError({ name: "Name is required" }));
+  });
+
   it("fails on other errors", async () => {
+    respond(400, { error: "Body is not valid JSON" });
+    await expect(api.list()).rejects.toThrow("status 400");
     respond(500);
     await expect(api.list()).rejects.toThrow("status 500");
   });

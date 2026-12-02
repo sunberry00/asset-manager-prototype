@@ -11,8 +11,7 @@ const server = {
   mainContact: { name: "Server admin" },
   responsible: { name: "Head of IT" },
   supportContact: { name: "IT helpdesk" },
-  riskAssessment: "Low",
-  regulated: false
+  riskAssessment: "Low"
 };
 
 let dir: string;
@@ -50,6 +49,19 @@ describe("asset API", () => {
     expect((await call("POST", "/api/assets", { ...server, type: "car" })).status).toBe(400);
     expect((await app(new Request("http://localhost/api/assets", { method: "POST", body: "{" }))).status).toBe(400);
     expect((await call("DELETE", "/api/assets")).status).toBe(405);
+  });
+
+  it("rejects assets that Import does not accept, with the errors per field", async () => {
+    const missing = await call("POST", "/api/assets", { type: "hardware", name: " " });
+    expect(missing.status).toBe(400);
+    expect(Object.keys((await missing.json()).errors)).toEqual(["name", "mainContact", "responsible", "supportContact", "riskAssessment"]);
+
+    const lowered = await call("POST", "/api/assets", { ...server, regulatory: { dataProtection: { level: "anonymous" } } });
+    expect(lowered.status).toBe(400);
+    expect((await lowered.json()).errors).toEqual({
+      regulatory: { dataProtection: "A comment is required when Datenschutz differs from Art. 9 Daten" }
+    });
+    expect(await (await call("GET", "/api/assets")).json()).toEqual([]);
   });
 });
 

@@ -49,7 +49,6 @@ async function search(): Promise<void> {
           <i :class="TYPE_ICON[match.type]" aria-hidden="true" />
           <h3>{{ match.name }}</h3>
           <Tag :value="match.type" :severity="TYPE_SEVERITY[match.type]" />
-          <Tag v-if="match.regulated" value="regulated" severity="danger" icon="pi pi-shield" />
         </span>
       </template>
       <p v-if="match.description" class="description">{{ match.description }}</p>

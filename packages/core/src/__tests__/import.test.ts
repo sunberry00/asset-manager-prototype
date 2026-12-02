@@ -11,7 +11,6 @@ const base: NewAsset = {
   responsible: contact,
   supportContact: contact,
   riskAssessment: "Medium",
-  regulated: false,
   relatedIds: []
 };
 const vm: Asset = { ...base, id: "hardware-vm", type: "hardware", name: "VM" };

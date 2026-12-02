@@ -1,4 +1,4 @@
-import { AssetNotFoundError, type Asset, type AssetId, type NewAsset, type Persistence } from "core";
+import { AssetNotFoundError, ValidationError, type Asset, type AssetId, type NewAsset, type Persistence } from "core";
 
 /** Persistence over the HTTP API of apps/api, since the browser cannot write files itself. */
 export class ApiPersistence implements Persistence {
@@ -37,6 +37,10 @@ export class ApiPersistence implements Persistence {
   }
 
   private async json<T>(response: Response): Promise<T> {
+    if (response.status === 400) {
+      const body = (await response.json().catch(() => ({}))) as { errors?: ValidationError["errors"] };
+      if (body.errors) throw new ValidationError(body.errors);
+    }
     if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
     return (await response.json()) as T;
   }
