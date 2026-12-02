@@ -59,14 +59,62 @@ GitHub asks the code owners in `.github/CODEOWNERS` for a review of every pull r
 ## Project structure
 
 ```
-apps/web/          Vue 3 + Vite app (the default workspace)
-packages/          shared packages (add as needed)
-.github/workflows/ verify, CodeQL, dependency review, Scorecard, described in the README there
+apps/web/                       Vue 3 + Vite app: Form Importer and Query View
+apps/api/                       bun HTTP server: REST API, static web app, seed data
+packages/core/                  asset model, Persistence interface, Import and Query
+packages/markdown-persistence/  Persistence on Markdown files in a data directory
+.github/workflows/              verify, CodeQL, dependency review, Scorecard, described in the README there
 ```
 
-## Adding a backend or shared package
+For local development run `bun run dev:api` (API on port 3000, data in `./data`) and `bun run dev` (web app, proxies `/api` to the API) in two terminals.
 
-Create `apps/api` or `packages/shared` with its own `package.json`, extend `tsconfig.base.json`, and the root workspace globs pick it up. Root scripts (`build`, `test`, `typecheck`) fan out to every workspace.
+## Test runtime
+
+Customers click through the prototype in a container. [`docker-compose.yml`](docker-compose.yml) runs one container that serves the API and the web app on port 3000 and keeps the assets as Markdown files in the named volume `atlas-data`. An empty volume is filled with the REDCap seed assets on the first start.
+
+There is no authentication in this iteration. Anyone who reaches the port can read and change every asset, so the app must only be reachable from the internal network.
+
+### Locally
+
+Prerequisites: Docker with the compose plugin.
+
+```sh
+docker compose up -d --build   # build the image and start it
+open http://localhost:3000     # or xdg-open
+docker compose logs -f         # follow the logs
+docker compose down            # stop, the volume keeps the data
+docker compose down -v         # stop and delete the data
+```
+
+### On the IMI test VM
+
+The container binds to `127.0.0.1:3000` only and the existing reverse proxy on the VM forwards to it.
+
+1. Copy `docker-compose.yml` to the VM, for example to `/opt/atlas/`.
+2. Get the image: `docker compose pull` once it is published to GHCR, until then clone the repository on the VM and run `docker compose build`.
+3. Start it with `docker compose up -d` and check `docker compose ps` shows the service as `healthy`.
+4. Add a location to the reverse proxy that forwards to `http://127.0.0.1:3000` and allows only the internal network, for nginx:
+
+   ```nginx
+   location / {
+       allow 10.0.0.0/8;   # replace with the internal ranges
+       deny all;
+       proxy_pass http://127.0.0.1:3000;
+       proxy_set_header Host $host;
+       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+       proxy_set_header X-Forwarded-Proto $scheme;
+   }
+   ```
+
+To update, run `docker compose pull` (or `build`) and `docker compose up -d`; the data stays in the volume. To back it up, copy the Markdown files out of the container: `docker compose cp atlas:/data ./atlas-backup`.
+
+The compose file reads these optional variables, for example from a `.env` file next to it:
+
+| Variable      | Default                                             | Purpose                            |
+| ------------- | --------------------------------------------------- | ---------------------------------- |
+| `ATLAS_IMAGE` | `ghcr.io/sunberry00/asset-manager-prototype:latest` | image to run                       |
+| `ATLAS_BIND`  | `127.0.0.1`                                         | host address, `0.0.0.0` exposes it |
+| `ATLAS_PORT`  | `3000`                                              | host port                          |
 
 ## License
 
