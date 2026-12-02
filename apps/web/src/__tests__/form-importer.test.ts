@@ -109,4 +109,23 @@ describe("FormImporter", () => {
     });
     expect(persistence.assets[0]!.regulatory?.aiAct).toEqual({ level: "high", comment: "" });
   });
+
+  it("adds, validates and removes further contacts", async () => {
+    const persistence = memory([{ ...vm }]);
+    const wrapper = await mountForm(persistence);
+    await choose(wrapper, "editing", "hardware-vm");
+    const add = wrapper.findAll("button").find((button) => button.text() === "Add contact")!;
+    await add.trigger("click");
+    await add.trigger("click");
+    await wrapper.find("input[name='additionalContacts.0.role']").setValue("Data protection officer");
+    await wrapper.find("input[name='additionalContacts.0.name']").setValue("DPO");
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+    expect(wrapper.findAll(".error").map((error) => error.text())).toEqual(["Further contact 2 needs a role and a name"]);
+
+    await wrapper.find("button[aria-label='Remove further contact 2']").trigger("click");
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+    expect(persistence.assets[0]!.additionalContacts).toEqual([{ role: "Data protection officer", name: "DPO", email: "" }]);
+  });
 });

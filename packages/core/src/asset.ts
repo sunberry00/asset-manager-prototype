@@ -12,6 +12,11 @@ export interface Contact {
   email?: string;
 }
 
+/** A contact beyond the three required roles, for example the data protection officer. */
+export interface RoleContact extends Contact {
+  role: string;
+}
+
 export interface Asset {
   id: AssetId;
   type: AssetType;
@@ -21,6 +26,8 @@ export interface Asset {
   /** Person with overall responsibility for the asset. */
   responsible: Contact;
   supportContact: Contact;
+  /** Optional further contacts, each with its role. */
+  additionalContacts?: RoleContact[];
   riskAssessment: string;
   /** Assessment per regulatory area. Areas that are missing count as the highest risk. */
   regulatory?: RegulatoryAssessment;
