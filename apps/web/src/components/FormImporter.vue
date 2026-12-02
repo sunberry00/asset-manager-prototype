@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import {
   ASSET_TYPES,
+  REGULATORY_AREAS,
   areNeighbouringTypes,
+  defaultLevel,
+  type RegulatoryArea,
+  type RegulatoryAssessment,
   createImport,
   ValidationError,
   type Asset,
@@ -20,6 +24,7 @@ import Textarea from "primevue/textarea";
 import ToggleSwitch from "primevue/toggleswitch";
 import { computed, onMounted, ref } from "vue";
 import { TYPE_SEVERITY } from "../asset-type";
+import RegulatoryFieldset from "./RegulatoryFieldset.vue";
 
 const props = defineProps<{ persistence: Persistence }>();
 const emit = defineEmits<{ saved: [asset: Asset] }>();
@@ -27,7 +32,9 @@ const emit = defineEmits<{ saved: [asset: Asset] }>();
 const importer = createImport(props.persistence);
 const assets = ref<Asset[]>([]);
 const editingId = ref("");
-const draft = ref<NewAsset>(emptyAsset());
+type Draft = NewAsset & { regulatory: Required<RegulatoryAssessment> };
+
+const draft = ref<Draft>(emptyAsset());
 const errors = ref<ValidationErrors>({});
 const message = ref("");
 
@@ -47,7 +54,18 @@ const relationOptions = computed(() =>
   assets.value.filter((other) => other.id !== editingId.value && areNeighbouringTypes(draft.value.type, other.type))
 );
 
-function emptyAsset(): NewAsset {
+/** Every area with its default level, so the form shows and stores the highest risk until it is changed. */
+function fullAssessment(assessment: RegulatoryAssessment = {}): Required<RegulatoryAssessment> {
+  return Object.fromEntries(
+    (REGULATORY_AREAS as readonly RegulatoryArea[]).map((area) => {
+      const entry = assessment[area.key as keyof RegulatoryAssessment] ?? {};
+      const level = entry.level ?? defaultLevel(area)?.value;
+      return [area.key, { ...(level && { level }), comment: entry.comment ?? "", ...(area.choices && { choices: entry.choices ?? [] }) }];
+    })
+  ) as Required<RegulatoryAssessment>;
+}
+
+function emptyAsset(): Draft {
   const contact = () => ({ name: "", email: "" });
   return {
     type: "hardware",
@@ -58,6 +76,7 @@ function emptyAsset(): NewAsset {
     supportContact: contact(),
     riskAssessment: "",
     regulated: false,
+    regulatory: fullAssessment(),
     relatedIds: []
   };
 }
@@ -69,7 +88,7 @@ async function refresh(): Promise<void> {
 function edit(): void {
   const asset = assets.value.find((other) => other.id === editingId.value);
   const { id: _, ...rest } = asset ?? { id: "", ...emptyAsset() };
-  draft.value = JSON.parse(JSON.stringify({ ...emptyAsset(), ...rest })) as NewAsset;
+  draft.value = JSON.parse(JSON.stringify({ ...emptyAsset(), ...rest, regulatory: fullAssessment(rest.regulatory) })) as Draft;
   errors.value = {};
   message.value = "";
 }
@@ -149,6 +168,8 @@ onMounted(refresh);
           </div>
         </div>
       </Fieldset>
+
+      <RegulatoryFieldset v-model="draft.regulatory" :errors="errors.regulatory" />
 
       <Fieldset legend="Risk">
         <div class="grid">
