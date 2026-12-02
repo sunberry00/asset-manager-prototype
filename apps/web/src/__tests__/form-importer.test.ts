@@ -1,0 +1,84 @@
+import { flushPromises, mount } from "@vue/test-utils";
+import type { Asset, NewAsset, Persistence } from "core";
+import { describe, expect, it } from "vitest";
+import FormImporter from "../components/FormImporter.vue";
+
+const contact = { name: "Server admin", email: "" };
+const vm: Asset = {
+  id: "hardware-vm",
+  type: "hardware",
+  name: "VM",
+  mainContact: contact,
+  responsible: contact,
+  supportContact: contact,
+  riskAssessment: "Low",
+  regulated: false,
+  relatedIds: []
+};
+
+function memory(assets: Asset[]): Persistence & { assets: Asset[] } {
+  return {
+    assets,
+    create: async (asset: NewAsset) => {
+      const created = { ...asset, id: `${asset.type}-${assets.length}` };
+      assets.push(created);
+      return created;
+    },
+    update: async (asset) => {
+      assets.splice(
+        assets.findIndex((other) => other.id === asset.id),
+        1,
+        asset
+      );
+      return asset;
+    },
+    load: async (id) => assets.find((asset) => asset.id === id),
+    list: async () => [...assets]
+  };
+}
+
+async function mountForm(persistence: Persistence) {
+  const wrapper = mount(FormImporter, { props: { persistence } });
+  await flushPromises();
+  return wrapper;
+}
+
+describe("FormImporter", () => {
+  it("creates an asset related to a neighbouring level", async () => {
+    const persistence = memory([vm]);
+    const wrapper = await mountForm(persistence);
+    await wrapper.find("select[name=type]").setValue("software");
+    await wrapper.find("input[name=name]").setValue("PHP 8.4");
+    for (const key of ["mainContact", "responsible", "supportContact"]) await wrapper.find(`input[name='${key}.name']`).setValue("Web admin");
+    await wrapper.find("textarea[name=riskAssessment]").setValue("Medium");
+    await wrapper.find("input[value=hardware-vm]").setValue(true);
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+
+    expect(persistence.assets[1]).toMatchObject({ type: "software", name: "PHP 8.4", relatedIds: ["hardware-vm"] });
+    expect(wrapper.find("[role=status]").text()).toBe("Saved PHP 8.4");
+    expect(wrapper.emitted("saved")).toHaveLength(1);
+  });
+
+  it("shows validation errors next to the fields", async () => {
+    const wrapper = await mountForm(memory([]));
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+
+    expect(wrapper.findAll(".error").map((error) => error.text())).toContain("Name is required");
+    expect(wrapper.text()).toContain("No assets of a neighbouring level yet");
+  });
+
+  it("edits an existing asset with the same form", async () => {
+    const persistence = memory([{ ...vm }]);
+    const wrapper = await mountForm(persistence);
+    await wrapper.find("select[name=editing]").setValue("hardware-vm");
+    expect((wrapper.find("input[name=name]").element as HTMLInputElement).value).toBe("VM");
+    await wrapper.find("input[name=name]").setValue("VM production");
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+
+    expect(persistence.assets).toEqual([{ ...vm, name: "VM production", description: "" }]);
+    expect(wrapper.find("button").text()).toBe("Save changes");
+  });
+});
