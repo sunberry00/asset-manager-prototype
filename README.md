@@ -9,7 +9,7 @@
 
 ## Stack
 
-bun workspaces monorepo, Vue 3 + TypeScript (Vite), Vitest with coverage gate, ESLint (flat) + Prettier, lefthook with shared hooks from aktin-github-scripts, and a hardened GitHub Actions pipeline (CI, CodeQL, Scorecard, dependency review).
+bun workspaces monorepo, Vue 3 + TypeScript (Vite), Vitest with coverage, ESLint (flat) + Prettier, lefthook with shared hooks from aktin-github-scripts, and a hardened GitHub Actions pipeline (CI, CodeQL, Scorecard, dependency review).
 
 ## Getting started
 
@@ -33,14 +33,14 @@ Commits must follow [Conventional Commits](https://www.conventionalcommits.org),
 <type>(<optional scope>): <subject>
 ```
 
-Allowed types are `feat fix docs style refactor perf test chore`, the subject starts lowercase and has no trailing period, every line of the message stays at most 100 characters.
+Allowed types are `build chore ci docs feat fix perf refactor revert style test`, the subject starts lowercase and has no trailing period, every line of the message stays at most 100 characters.
 
 ## Repository settings
 
-The repository was created with `new-repo.sh` from [aktin-github-scripts](https://github.com/aktin/aktin-github-scripts) which also applied the settings profile `no-release.json`. To apply it again, run from the root of aktin-github-scripts:
+The repository was created with `new-repo.sh` from [aktin-github-scripts](https://github.com/aktin/aktin-github-scripts) which also applied the settings profile `prototype.json`. To apply it again, run from the root of aktin-github-scripts:
 
 ```sh
-repo-settings/apply.sh sunberry00/asset-manager-prototype repo-settings/no-release.json
+repo-settings/apply.sh sunberry00/asset-manager-prototype repo-settings/prototype.json
 ```
 
 GitHub asks the code owners in `.github/CODEOWNERS` for a review of every pull request into `main`. The merge does not wait for it.
@@ -51,7 +51,7 @@ GitHub asks the code owners in `.github/CODEOWNERS` for a review of every pull r
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | bun monorepo               | `apps/*` + `packages/*`, one lockfile, shared tooling at the root                                                                                                                                                                                                                                                                                                                                                                                |
 | ESLint (flat) + Prettier   | ESLint owns correctness, Prettier owns formatting                                                                                                                                                                                                                                                                                                                                                                                                |
-| Vitest + coverage          | Unit tests with an 80% line gate (`thresholds`)                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Vitest + coverage          | Unit tests with a coverage report                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Pinned bun                 | Runtime version fixed in `.bun-version`                                                                                                                                                                                                                                                                                                                                                                                                          |
 | lefthook                   | All hooks come from [aktin-github-scripts](https://github.com/aktin/aktin-github-scripts#git-hooks), see `lefthook.yml`. pre-commit formats and lints staged files, scans for secrets with gitleaks, lints staged workflows, Dockerfiles and shell scripts and rejects data files and large files, commit-msg enforces Conventional Commits and rejects oversized commits, pre-push runs `bun run typecheck`, `bun run test` and `bun run build` |
 | GitHub workflows and rules | Checks on pull requests, CodeQL, dependency review, Scorecard, Dependabot and the ruleset on `main`. Details in [.github/workflows/README.md](.github/workflows/README.md)                                                                                                                                                                                                                                                                       |

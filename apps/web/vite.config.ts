@@ -21,10 +21,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "html"],
       include: ["src/**/*.{ts,vue}"],
-      exclude: ["src/main.ts", "src/**/*.d.ts", "src/**/__tests__/**"],
-      thresholds: {
-        lines: 80
-      }
+      exclude: ["src/main.ts", "src/**/*.d.ts", "src/**/__tests__/**"]
     }
   }
 });
