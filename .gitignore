@@ -13,6 +13,9 @@ dist-ssr/
 *.local
 coverage/
 
+# Asset data of a local run
+data/
+
 # Environment
 .env
 .env.*
