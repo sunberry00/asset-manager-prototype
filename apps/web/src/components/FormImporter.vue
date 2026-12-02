@@ -9,7 +9,17 @@ import {
   type Persistence,
   type ValidationErrors
 } from "core";
+import Button from "primevue/button";
+import Checkbox from "primevue/checkbox";
+import Fieldset from "primevue/fieldset";
+import InputText from "primevue/inputtext";
+import Message from "primevue/message";
+import Select from "primevue/select";
+import Tag from "primevue/tag";
+import Textarea from "primevue/textarea";
+import ToggleSwitch from "primevue/toggleswitch";
 import { computed, onMounted, ref } from "vue";
+import { TYPE_SEVERITY } from "../asset-type";
 
 const props = defineProps<{ persistence: Persistence }>();
 const emit = defineEmits<{ saved: [asset: Asset] }>();
@@ -26,6 +36,12 @@ const contacts = [
   ["responsible", "Overall responsible"],
   ["supportContact", "Support contact"]
 ] as const;
+
+const assetOptions = computed(() => [
+  { label: "New asset", value: "" },
+  ...assets.value.map((asset) => ({ label: `${asset.name} (${asset.type})`, value: asset.id }))
+]);
+const typeOptions = ASSET_TYPES.map((type) => ({ label: type, value: type }));
 
 const relationOptions = computed(() =>
   assets.value.filter((other) => other.id !== editingId.value && areNeighbouringTypes(draft.value.type, other.type))
@@ -78,41 +94,176 @@ onMounted(refresh);
 </script>
 
 <template>
-  <form class="form-importer" @submit.prevent="save">
-    <label>
-      Asset
-      <select v-model="editingId" name="editing" @change="edit">
-        <option value="">New asset</option>
-        <option v-for="asset in assets" :key="asset.id" :value="asset.id">{{ asset.name }} ({{ asset.type }})</option>
-      </select>
-    </label>
-    <label>
-      Type
-      <select v-model="draft.type" name="type">
-        <option v-for="type in ASSET_TYPES" :key="type" :value="type">{{ type }}</option>
-      </select>
-    </label>
-    <label>Name <input v-model="draft.name" name="name" /></label>
-    <small v-if="errors.name" class="error">{{ errors.name }}</small>
-    <label>Description <textarea v-model="draft.description" name="description" /></label>
-    <fieldset v-for="[key, label] in contacts" :key="key">
-      <legend>{{ label }}</legend>
-      <label>Name <input v-model="draft[key].name" :name="`${key}.name`" /></label>
-      <label>Email <input v-model="draft[key].email" :name="`${key}.email`" type="email" /></label>
-      <small v-if="errors[key]" class="error">{{ errors[key] }}</small>
-    </fieldset>
-    <label>Risk assessment <textarea v-model="draft.riskAssessment" name="riskAssessment" /></label>
-    <small v-if="errors.riskAssessment" class="error">{{ errors.riskAssessment }}</small>
-    <label><input v-model="draft.regulated" name="regulated" type="checkbox" /> Regulated</label>
-    <fieldset>
-      <legend>Related assets</legend>
-      <label v-for="other in relationOptions" :key="other.id">
-        <input v-model="draft.relatedIds" type="checkbox" :value="other.id" /> {{ other.name }} ({{ other.type }})
-      </label>
-      <small v-if="!relationOptions.length">No assets of a neighbouring level yet</small>
-      <small v-if="errors.relatedIds" class="error">{{ errors.relatedIds }}</small>
-    </fieldset>
-    <button type="submit">{{ editingId ? "Save changes" : "Create asset" }}</button>
-    <p v-if="message" role="status">{{ message }}</p>
-  </form>
+  <section class="form-view">
+    <h2>{{ editingId ? "Edit asset" : "Register asset" }}</h2>
+    <form class="form-importer" @submit.prevent="save">
+      <Fieldset legend="General">
+        <div class="grid">
+          <div class="field">
+            <label for="editing">Asset</label>
+            <Select
+              v-model="editingId"
+              input-id="editing"
+              name="editing"
+              :options="assetOptions"
+              option-label="label"
+              option-value="value"
+              placeholder="New asset"
+              filter
+              fluid
+              @change="edit"
+            />
+          </div>
+          <div class="field">
+            <label for="type">Type</label>
+            <Select v-model="draft.type" input-id="type" name="type" :options="typeOptions" option-label="label" option-value="value" fluid>
+              <template #value="{ value }"><Tag :value="value" :severity="TYPE_SEVERITY[value as keyof typeof TYPE_SEVERITY]" /></template>
+            </Select>
+          </div>
+          <div class="field wide">
+            <label for="name">Name <span class="required">*</span></label>
+            <InputText id="name" v-model="draft.name" name="name" :invalid="!!errors.name" fluid />
+            <Message v-if="errors.name" class="error" severity="error" size="small" variant="simple">{{ errors.name }}</Message>
+          </div>
+          <div class="field wide">
+            <label for="description">Description</label>
+            <Textarea id="description" v-model="draft.description" name="description" rows="2" auto-resize fluid />
+          </div>
+        </div>
+      </Fieldset>
+
+      <Fieldset legend="Contacts">
+        <div class="contacts">
+          <div v-for="[key, label] in contacts" :key="key" class="contact">
+            <h3>{{ label }} <span class="required">*</span></h3>
+            <InputText
+              v-model="draft[key].name"
+              :name="`${key}.name`"
+              placeholder="Name or role"
+              :aria-label="`${label} name`"
+              :invalid="!!errors[key]"
+              fluid
+            />
+            <InputText v-model="draft[key].email" :name="`${key}.email`" type="email" placeholder="Email" :aria-label="`${label} email`" fluid />
+            <Message v-if="errors[key]" class="error" severity="error" size="small" variant="simple">{{ errors[key] }}</Message>
+          </div>
+        </div>
+      </Fieldset>
+
+      <Fieldset legend="Risk">
+        <div class="grid">
+          <div class="field wide">
+            <label for="riskAssessment">Risk assessment <span class="required">*</span></label>
+            <Textarea
+              id="riskAssessment"
+              v-model="draft.riskAssessment"
+              name="riskAssessment"
+              rows="2"
+              auto-resize
+              :invalid="!!errors.riskAssessment"
+              fluid
+            />
+            <Message v-if="errors.riskAssessment" class="error" severity="error" size="small" variant="simple">{{ errors.riskAssessment }}</Message>
+          </div>
+          <div class="inline wide">
+            <ToggleSwitch v-model="draft.regulated" input-id="regulated" name="regulated" />
+            <label for="regulated">Regulated, for example under the Medical Device Regulation</label>
+          </div>
+        </div>
+      </Fieldset>
+
+      <Fieldset legend="Related assets">
+        <p class="hint">Only assets one level above or below can be related.</p>
+        <div class="relations">
+          <div v-for="other in relationOptions" :key="other.id" class="inline">
+            <Checkbox v-model="draft.relatedIds" :input-id="`related-${other.id}`" :value="other.id" />
+            <label :for="`related-${other.id}`">{{ other.name }}</label>
+            <Tag :value="other.type" :severity="TYPE_SEVERITY[other.type]" />
+          </div>
+        </div>
+        <Message v-if="!relationOptions.length" severity="secondary" size="small" variant="simple">No assets of a neighbouring level yet</Message>
+        <Message v-if="errors.relatedIds" class="error" severity="error" size="small" variant="simple">{{ errors.relatedIds }}</Message>
+      </Fieldset>
+
+      <div class="actions">
+        <Button type="submit" :label="editingId ? 'Save changes' : 'Create asset'" :icon="editingId ? 'pi pi-save' : 'pi pi-plus'" />
+        <Message v-if="message" severity="success" icon="pi pi-check" role="status" :closable="false">{{ message }}</Message>
+      </div>
+    </form>
+  </section>
 </template>
+
+<style scoped>
+.form-view,
+.form-importer {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+label,
+.contact h3 {
+  font-weight: 500;
+}
+
+.contact h3 {
+  font-size: 1em;
+  color: var(--p-text-color);
+}
+
+.required {
+  color: var(--p-red-500);
+}
+
+.contacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.relations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.hint {
+  margin: 0 0 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+</style>

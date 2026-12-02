@@ -38,9 +38,10 @@ describe("QueryView", () => {
     const wrapper = await search("php 8.4");
     const rows = wrapper.findAll("tbody tr").map((row) => row.findAll("td").map((cell) => cell.text()));
     expect(rows).toEqual([
-      ["PHP 8.4", "software", "PHP 8.4 owner <PHP 8.4@example.org>", "PHP 8.4 lead", "Helpdesk"],
-      ["Data management", "service", "Data management owner <Data management@example.org>", "Data management lead", "Helpdesk"]
+      ["PHP 8.4", "software", "PHP 8.4 owner PHP 8.4@example.org", "PHP 8.4 lead", "Helpdesk"],
+      ["Data management", "service", "Data management owner Data management@example.org", "Data management lead", "Helpdesk"]
     ]);
+    expect(wrapper.find("a[href='mailto:PHP 8.4@example.org']").exists()).toBe(true);
   });
 
   it("says when nothing matches or nothing depends on the match", async () => {

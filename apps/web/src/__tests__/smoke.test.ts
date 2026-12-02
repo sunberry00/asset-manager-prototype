@@ -8,7 +8,10 @@ describe("App", () => {
     const wrapper = mount(App);
     expect(wrapper.find("h1").text()).toBe("Atlas");
     expect(wrapper.find("section.query-view").exists()).toBe(true);
-    await wrapper.findAll("nav button")[1]!.trigger("click");
+    await wrapper
+      .findAll(".p-menubar a")
+      .find((link) => link.text() === "Register asset")!
+      .trigger("click");
     expect(wrapper.find("form.form-importer").exists()).toBe(true);
     vi.unstubAllGlobals();
   });

@@ -1,6 +1,7 @@
-import { flushPromises, mount } from "@vue/test-utils";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import type { Asset, NewAsset, Persistence } from "core";
 import { describe, expect, it } from "vitest";
+import Select from "primevue/select";
 import FormImporter from "../components/FormImporter.vue";
 
 const contact = { name: "Server admin", email: "" };
@@ -43,15 +44,23 @@ async function mountForm(persistence: Persistence) {
   return wrapper;
 }
 
+// PrimeVue Select renders no native select, so pick the option through its events.
+async function choose(wrapper: VueWrapper, name: string, value: string) {
+  const select = wrapper.findAllComponents(Select).find((candidate) => candidate.props("name") === name)!;
+  select.vm.$emit("update:modelValue", value);
+  select.vm.$emit("change", { originalEvent: new Event("change"), value });
+  await flushPromises();
+}
+
 describe("FormImporter", () => {
   it("creates an asset related to a neighbouring level", async () => {
     const persistence = memory([vm]);
     const wrapper = await mountForm(persistence);
-    await wrapper.find("select[name=type]").setValue("software");
+    await choose(wrapper, "type", "software");
     await wrapper.find("input[name=name]").setValue("PHP 8.4");
     for (const key of ["mainContact", "responsible", "supportContact"]) await wrapper.find(`input[name='${key}.name']`).setValue("Web admin");
     await wrapper.find("textarea[name=riskAssessment]").setValue("Medium");
-    await wrapper.find("input[value=hardware-vm]").setValue(true);
+    await wrapper.find("input#related-hardware-vm").setValue(true);
     await wrapper.find("form").trigger("submit");
     await flushPromises();
 
@@ -72,13 +81,13 @@ describe("FormImporter", () => {
   it("edits an existing asset with the same form", async () => {
     const persistence = memory([{ ...vm }]);
     const wrapper = await mountForm(persistence);
-    await wrapper.find("select[name=editing]").setValue("hardware-vm");
+    await choose(wrapper, "editing", "hardware-vm");
     expect((wrapper.find("input[name=name]").element as HTMLInputElement).value).toBe("VM");
     await wrapper.find("input[name=name]").setValue("VM production");
     await wrapper.find("form").trigger("submit");
     await flushPromises();
 
     expect(persistence.assets).toEqual([{ ...vm, name: "VM production", description: "" }]);
-    expect(wrapper.find("button").text()).toBe("Save changes");
+    expect(wrapper.find("button[type=submit]").text()).toBe("Save changes");
   });
 });
