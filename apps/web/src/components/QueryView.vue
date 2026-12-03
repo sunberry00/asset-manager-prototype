@@ -72,6 +72,7 @@ async function search(): Promise<void> {
         <Column header="Type">
           <template #body="{ data }"><Tag :value="data.type" :severity="TYPE_SEVERITY[data.type as keyof typeof TYPE_SEVERITY]" /></template>
         </Column>
+        <Column v-if="[match, ...affected].some((asset) => asset.location)" field="location" header="Location" />
         <Column header="Lifecycle">
           <template #body="{ data }">{{ lifecycleOf(data as Asset).label }}</template>
         </Column>

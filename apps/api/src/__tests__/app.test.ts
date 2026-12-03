@@ -38,8 +38,8 @@ describe("asset API", () => {
     expect(id).toBe("hardware-redcap-server");
 
     expect(await (await call("GET", `/api/assets/${id}`)).json()).toMatchObject({ id, relatedIds: [] });
-    const updated = await call("PUT", `/api/assets/${id}`, { ...server, riskAssessment: "High" });
-    expect(await updated.json()).toMatchObject({ id, riskAssessment: "High" });
+    const updated = await call("PUT", `/api/assets/${id}`, { ...server, riskAssessment: "High", location: "Room 2" });
+    expect(await updated.json()).toMatchObject({ id, riskAssessment: "High", location: "Room 2" });
     expect(await (await call("GET", "/api/assets")).json()).toHaveLength(1);
   });
 

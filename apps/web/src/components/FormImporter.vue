@@ -105,6 +105,7 @@ function emptyAsset(): Draft {
     type: "hardware",
     name: "",
     description: "",
+    location: "",
     mainContact: contact(),
     responsible: contact(),
     supportContact: contact(),
@@ -217,6 +218,10 @@ onMounted(refresh);
             <label for="name">Name <span class="required">*</span></label>
             <InputText id="name" v-model="draft.name" name="name" :invalid="!!errors.name" fluid />
             <Message v-if="errors.name" class="error" severity="error" size="small" variant="simple">{{ errors.name }}</Message>
+          </div>
+          <div class="field wide">
+            <label for="location">Location</label>
+            <InputText id="location" v-model="draft.location" name="location" placeholder="Server room, data centre or cloud region" fluid />
           </div>
           <div class="field wide">
             <label for="description">Description</label>

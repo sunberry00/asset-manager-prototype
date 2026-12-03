@@ -25,6 +25,8 @@ export interface Asset {
   type: AssetType;
   name: string;
   description?: string;
+  /** Where the asset runs or stands, for example a server room, a data centre or a cloud region. */
+  location?: string;
   mainContact: Contact;
   /** Person with overall responsibility for the asset. */
   responsible: Contact;
