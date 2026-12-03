@@ -1,10 +1,11 @@
 import { ASSET_TYPES, type Asset } from "./asset";
+import { isDecommissioned } from "./lifecycle";
 import type { Persistence } from "./persistence";
 
 export interface QueryResult {
   /** Asset whose name contains all search terms. */
   match: Asset;
-  /** Assets on higher levels that depend on the match through relations, ordered by level and name. */
+  /** Assets on higher levels that depend on the match through relations, ordered by level and name. Decommissioned ones are left out. */
   affected: Asset[];
 }
 
@@ -38,13 +39,13 @@ export function createQuery(persistence: Persistence): Query {
   };
 }
 
-/** Walks the relations upwards only, for example from software to services and on to procedures. */
+/** Walks the relations upwards only, for example from software to services and on to procedures, but not through decommissioned assets. */
 function dependents(start: Asset, neighbours: Map<string, Set<Asset>>): Asset[] {
   const found = new Map<string, Asset>();
   const queue = [start];
   for (let asset = queue.shift(); asset; asset = queue.shift()) {
     for (const other of neighbours.get(asset.id) ?? []) {
-      if (level(other) > level(asset) && !found.has(other.id)) {
+      if (level(other) > level(asset) && !isDecommissioned(other) && !found.has(other.id)) {
         found.set(other.id, other);
         queue.push(other);
       }

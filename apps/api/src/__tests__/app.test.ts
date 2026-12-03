@@ -64,6 +64,8 @@ describe("asset API", () => {
 
     const unknownTier = await call("POST", "/api/assets", { ...server, criticality: "tier-0" });
     expect((await unknownTier.json()).errors).toEqual({ criticality: "Unknown criticality tier: tier-0" });
+    const unknownPhase = await call("POST", "/api/assets", { ...server, lifecycle: "retired" });
+    expect((await unknownPhase.json()).errors).toEqual({ lifecycle: "Unknown lifecycle phase: retired" });
     const unprotected = await call("POST", "/api/assets", { ...server, protection: { availability: { level: "normal" } } });
     expect((await unprotected.json()).errors).toEqual({
       protection: { availability: "A comment is required when Verfügbarkeit is below sehr hoch" }

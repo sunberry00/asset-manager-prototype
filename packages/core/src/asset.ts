@@ -1,4 +1,5 @@
 import type { CriticalityTier } from "./criticality";
+import type { LifecyclePhase } from "./lifecycle";
 import type { ProtectionRequirement } from "./protection";
 import type { RegulatoryAssessment } from "./regulatory";
 
@@ -33,6 +34,8 @@ export interface Asset {
   riskAssessment: string;
   /** Importance for operation, research or patient care. Missing counts as Tier 1. */
   criticality?: CriticalityTier;
+  /** Phase in the lifecycle. Missing counts as in operation. */
+  lifecycle?: LifecyclePhase;
   /** Protection requirement per protection goal. Goals that are missing count as the highest class. */
   protection?: ProtectionRequirement;
   /** Assessment per regulatory area. Areas that are missing count as the highest risk. */

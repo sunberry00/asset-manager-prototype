@@ -40,11 +40,12 @@ describe("toMarkdown and fromMarkdown", () => {
     expect(fromMarkdown(markdown)).toEqual(assessed);
   });
 
-  it("round-trip the protection requirement and the criticality", () => {
+  it("round-trip protection, criticality and lifecycle", () => {
     const assessed: Asset = {
       ...server,
       protection: { availability: { level: "high", comment: "Studies can wait a day" }, authenticity: { comment: "" } },
-      criticality: "tier-2"
+      criticality: "tier-2",
+      lifecycle: "maintenance"
     };
     expect(fromMarkdown(toMarkdown(assessed))).toEqual(assessed);
   });

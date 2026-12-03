@@ -1,11 +1,15 @@
 import { areNeighbouringTypes, type Asset, type NewAsset } from "./asset";
 import { validateCriticality } from "./criticality";
+import { validateLifecycle } from "./lifecycle";
 import type { Persistence } from "./persistence";
 import { validateProtection, type ProtectionGoalKey } from "./protection";
 import { validateRegulatory, type RegulatoryKey } from "./regulatory";
 
 export type ValidationErrors = Partial<
-  Record<"name" | "mainContact" | "responsible" | "supportContact" | "riskAssessment" | "criticality" | "relatedIds" | "additionalContacts", string>
+  Record<
+    "name" | "mainContact" | "responsible" | "supportContact" | "riskAssessment" | "criticality" | "lifecycle" | "relatedIds" | "additionalContacts",
+    string
+  >
 > & {
   regulatory?: Partial<Record<RegulatoryKey, string>>;
   protection?: Partial<Record<ProtectionGoalKey, string>>;
@@ -41,6 +45,8 @@ export function validateAsset(asset: NewAsset & { id?: string }, existing: Asset
   if (!asset.riskAssessment.trim()) errors.riskAssessment = "Risk assessment is required";
   const criticality = validateCriticality(asset.criticality);
   if (criticality) errors.criticality = criticality;
+  const lifecycle = validateLifecycle(asset.lifecycle);
+  if (lifecycle) errors.lifecycle = lifecycle;
   const byId = new Map(existing.map((other) => [other.id, other]));
   const invalid = asset.relatedIds.filter((id) => {
     const other = byId.get(id);
