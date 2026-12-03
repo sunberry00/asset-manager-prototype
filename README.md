@@ -7,6 +7,47 @@
 
 # Asset manager for IMI
 
+Atlas keeps the IT assets of the IMI and answers two questions quickly: which systems a vulnerability affects, and whom to inform in case of an outage. Assets are entered in the Form Importer. The Query View finds a component by name or version, for example PHP 8.4, and follows the relations up to the affected services and procedures, with their contacts.
+
+## Asset model
+
+Every asset belongs to one of four levels. Relations are n:m and only connect neighbouring levels, so a query can walk from a component up to everything that depends on it.
+
+| Level       | Examples                                       |
+| ----------- | ---------------------------------------------- |
+| `hardware`  | virtual machines, servers                      |
+| `software`  | Apache HTTP Server 2.4, PHP 8.4, REDCap        |
+| `service`   | data management for studies                    |
+| `procedure` | study data capture, backup and restore of data |
+
+An asset has a name, an optional description and these attributes:
+
+- **Contacts:** a main contact, the person with overall responsibility and a support contact are required. Further contacts carry a role, for example data protection officer.
+- **Risk assessment:** free text on what an outage or a vulnerability means.
+- **Regulatorik:** a level per regulatory area: MDR, Datenschutz, Security, AI-Act, GCP, In Verkehrbringung, Lizenz, Verträge, Sonstige Normen and Erfindungsmeldung.
+- **Schutzbedarf:** a class (normal, hoch, sehr hoch) per protection goal: Vertraulichkeit, Integrität, Verfügbarkeit and, where it applies, Authentizität. The overall protection requirement is the highest class of all goals (maximum principle). The Query View shows it for every affected asset.
+
+Regulatorik and Schutzbedarf start at the highest risk. Choosing a lower level needs a comment that justifies it, so a missing assessment never looks harmless. The Form Importer and the API check the same rules.
+
+Each asset is stored as a Markdown file: the attributes in the YAML frontmatter, the description as the body.
+
+### Basis: IT asset management policy
+
+The model follows the draft IMI policy "Policy - IT Asset Management" (version 0.1, not yet released). Its requirements and where the prototype stands:
+
+| Policy requirement                                      | Status                                                                                                         |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| ID, name, type, owner                                   | done, the owner is the overall responsible contact                                                             |
+| Compliance tags (NIS2, CRA, EU AI Act, MDR/IVDR, DSGVO) | done as Regulatorik, NIS2 only indirectly through Security (KRITIS)                                            |
+| Schutzbedarf                                            | done                                                                                                           |
+| Criticality, Tier 1 to 3                                | [#39](https://github.com/sunberry00/asset-manager-prototype/issues/39)                                         |
+| Lifecycle status                                        | [#40](https://github.com/sunberry00/asset-manager-prototype/issues/40)                                         |
+| Location                                                | [#41](https://github.com/sunberry00/asset-manager-prototype/issues/41)                                         |
+| Review at least once a year                             | [#42](https://github.com/sunberry00/asset-manager-prototype/issues/42)                                         |
+| Asset types hardware, software, data, service, cloud    | [#43](https://github.com/sunberry00/asset-manager-prototype/issues/43), the prototype has no data or cloud yet |
+| Roles of software assets                                | [#44](https://github.com/sunberry00/asset-manager-prototype/issues/44)                                         |
+| Backup and disaster recovery for critical assets        | [#45](https://github.com/sunberry00/asset-manager-prototype/issues/45)                                         |
+
 ## Stack
 
 bun workspaces monorepo, Vue 3 + TypeScript (Vite), Vitest with coverage, ESLint (flat) + Prettier, lefthook with shared hooks from aktin-github-scripts, and a hardened GitHub Actions pipeline (CI, CodeQL, Scorecard, dependency review).
