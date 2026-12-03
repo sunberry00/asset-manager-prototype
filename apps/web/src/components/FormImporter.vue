@@ -3,12 +3,15 @@ import {
   ASSET_TYPES,
   CRITICALITY_TIERS,
   criticalityOf,
+  LIFECYCLE_PHASES,
+  lifecycleOf,
   PROTECTION_CLASSES,
   PROTECTION_GOALS,
   REGULATORY_AREAS,
   areNeighbouringTypes,
   defaultLevel,
   type CriticalityTier,
+  type LifecyclePhase,
   type ProtectionGoal,
   type ProtectionRequirement,
   type RegulatoryArea,
@@ -44,6 +47,7 @@ type Draft = NewAsset & {
   regulatory: Required<RegulatoryAssessment>;
   protection: Required<ProtectionRequirement>;
   criticality: CriticalityTier;
+  lifecycle: LifecyclePhase;
   additionalContacts: RoleContact[];
 };
 
@@ -106,6 +110,7 @@ function emptyAsset(): Draft {
     supportContact: contact(),
     riskAssessment: "",
     criticality: criticalityOf({}).value as CriticalityTier,
+    lifecycle: lifecycleOf({}).value,
     additionalContacts: [],
     regulatory: fullAssessment(),
     protection: fullProtection(),
@@ -134,7 +139,8 @@ function edit(): void {
       ...rest,
       regulatory: fullAssessment(rest.regulatory),
       protection: fullProtection(rest.protection),
-      criticality: criticalityOf(rest).value
+      criticality: criticalityOf(rest).value,
+      lifecycle: lifecycleOf(rest).value
     })
   ) as Draft;
   errors.value = {};
@@ -192,6 +198,20 @@ onMounted(refresh);
             <Select v-model="draft.type" input-id="type" name="type" :options="typeOptions" option-label="label" option-value="value" fluid>
               <template #value="{ value }"><Tag :value="value" :severity="TYPE_SEVERITY[value as keyof typeof TYPE_SEVERITY]" /></template>
             </Select>
+          </div>
+          <div class="field">
+            <label for="lifecycle">Lifecycle</label>
+            <Select
+              v-model="draft.lifecycle"
+              input-id="lifecycle"
+              name="lifecycle"
+              :options="[...LIFECYCLE_PHASES]"
+              option-label="label"
+              option-value="value"
+              :invalid="!!errors.lifecycle"
+              fluid
+            />
+            <Message v-if="errors.lifecycle" class="error" severity="error" size="small" variant="simple">{{ errors.lifecycle }}</Message>
           </div>
           <div class="field wide">
             <label for="name">Name <span class="required">*</span></label>

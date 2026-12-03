@@ -1,5 +1,15 @@
 <script setup lang="ts">
-import { createQuery, criticalityOf, overallProtection, type Asset, type Contact, type Persistence, type QueryResult } from "core";
+import {
+  createQuery,
+  criticalityOf,
+  isDecommissioned,
+  lifecycleOf,
+  overallProtection,
+  type Asset,
+  type Contact,
+  type Persistence,
+  type QueryResult
+} from "core";
 import Button from "primevue/button";
 import Column from "primevue/column";
 import DataTable from "primevue/datatable";
@@ -32,7 +42,10 @@ async function search(): Promise<void> {
 <template>
   <section class="query-view">
     <h2>Search assets</h2>
-    <p class="hint">Find a component by name or version and see which services and procedures depend on it, with their contacts.</p>
+    <p class="hint">
+      Find a component by name or version and see which services and procedures depend on it, with their contacts. Decommissioned assets are found,
+      but never listed as affected.
+    </p>
     <form role="search" class="search" @submit.prevent="search">
       <IconField class="field">
         <InputIcon class="pi pi-search" />
@@ -49,6 +62,7 @@ async function search(): Promise<void> {
           <i :class="TYPE_ICON[match.type]" aria-hidden="true" />
           <h3>{{ match.name }}</h3>
           <Tag :value="match.type" :severity="TYPE_SEVERITY[match.type]" />
+          <Tag v-if="isDecommissioned(match)" :value="lifecycleOf(match).label" severity="contrast" icon="pi pi-power-off" />
         </span>
       </template>
       <p v-if="match.description" class="description">{{ match.description }}</p>
@@ -57,6 +71,9 @@ async function search(): Promise<void> {
         <Column field="name" header="Affected" />
         <Column header="Type">
           <template #body="{ data }"><Tag :value="data.type" :severity="TYPE_SEVERITY[data.type as keyof typeof TYPE_SEVERITY]" /></template>
+        </Column>
+        <Column header="Lifecycle">
+          <template #body="{ data }">{{ lifecycleOf(data as Asset).label }}</template>
         </Column>
         <Column header="Criticality">
           <template #body="{ data }">
