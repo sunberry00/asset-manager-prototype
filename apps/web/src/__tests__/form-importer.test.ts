@@ -1,5 +1,5 @@
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
-import type { Asset, NewAsset, Persistence } from "core";
+import { isoDate, type Asset, type NewAsset, type Persistence } from "core";
 import { describe, expect, it } from "vitest";
 import Select from "primevue/select";
 import FormImporter from "../components/FormImporter.vue";
@@ -147,6 +147,21 @@ describe("FormImporter", () => {
       availability: { level: "normal", comment: "Test system without study data" },
       authenticity: { comment: "" }
     });
+  });
+
+  it("records today as the last review", async () => {
+    const persistence = memory([{ ...vm, lastReviewed: "2020-01-01" }]);
+    const wrapper = await mountForm(persistence);
+    await choose(wrapper, "editing", "hardware-vm");
+    expect(wrapper.find("[data-testid=last-review]").classes()).toContain("p-tag-warn");
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Reviewed today")!
+      .trigger("click");
+    expect(wrapper.find("[data-testid=last-review]").text()).toBe(isoDate());
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+    expect(persistence.assets[0]!.lastReviewed).toBe(isoDate());
   });
 
   it("starts in operation and stores another lifecycle phase", async () => {

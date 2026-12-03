@@ -38,6 +38,8 @@ export interface Asset {
   criticality?: CriticalityTier;
   /** Phase in the lifecycle. Missing counts as in operation. */
   lifecycle?: LifecyclePhase;
+  /** ISO date (YYYY-MM-DD) of the last review. The policy requires one at least once a year. */
+  lastReviewed?: string;
   /** Protection requirement per protection goal. Goals that are missing count as the highest class. */
   protection?: ProtectionRequirement;
   /** Assessment per regulatory area. Areas that are missing count as the highest risk. */

@@ -1,5 +1,5 @@
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
-import type { Asset, AssetType, Persistence } from "core";
+import { isoDate, type Asset, type AssetType, type Persistence } from "core";
 import { describe, expect, it } from "vitest";
 import QueryView from "../components/QueryView.vue";
 
@@ -89,6 +89,18 @@ describe("QueryView", () => {
     assets[0]!.location = "Data centre, room 2";
     expect(column(await search("php 8.4"), "Location")).toEqual(["Data centre, room 2", ""]);
     delete assets[0]!.location;
+  });
+
+  it("marks assets whose last review is more than a year ago", async () => {
+    assets[0]!.lastReviewed = isoDate();
+    assets[1]!.lastReviewed = "2020-01-01";
+    const wrapper = await search("php 8.4");
+    expect(column(wrapper, "Last review")).toEqual([isoDate(), "2020-01-01"]);
+    expect(wrapper.findAll("tbody tr")[1]!.find(".p-tag-warn").exists()).toBe(true);
+    expect(wrapper.findAll("tbody tr")[0]!.find(".p-tag-warn").exists()).toBe(false);
+    delete assets[0]!.lastReviewed;
+    delete assets[1]!.lastReviewed;
+    expect(column(await search("php 8.4"), "Last review")).toEqual(["never", "never"]);
   });
 
   it("says when nothing matches or nothing depends on the match", async () => {

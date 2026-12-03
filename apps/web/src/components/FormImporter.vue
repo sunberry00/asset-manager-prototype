@@ -18,6 +18,8 @@ import {
   type RoleContact,
   type RegulatoryAssessment,
   createImport,
+  isoDate,
+  isReviewOverdue,
   ValidationError,
   type Asset,
   type NewAsset,
@@ -219,6 +221,26 @@ onMounted(refresh);
             <InputText id="name" v-model="draft.name" name="name" :invalid="!!errors.name" fluid />
             <Message v-if="errors.name" class="error" severity="error" size="small" variant="simple">{{ errors.name }}</Message>
           </div>
+          <div class="field">
+            <span id="last-review-label" class="label">Last review</span>
+            <span class="inline review" role="group" aria-labelledby="last-review-label">
+              <Tag
+                :value="draft.lastReviewed ?? 'never'"
+                :severity="isReviewOverdue(draft) ? 'warn' : 'success'"
+                :icon="isReviewOverdue(draft) ? 'pi pi-exclamation-triangle' : 'pi pi-check'"
+                data-testid="last-review"
+              />
+              <Button
+                label="Reviewed today"
+                icon="pi pi-calendar"
+                severity="secondary"
+                outlined
+                size="small"
+                @click="draft.lastReviewed = isoDate()"
+              />
+            </span>
+            <Message v-if="errors.lastReviewed" class="error" severity="error" size="small" variant="simple">{{ errors.lastReviewed }}</Message>
+          </div>
           <div class="field wide">
             <label for="location">Location</label>
             <InputText id="location" v-model="draft.location" name="location" placeholder="Server room, data centre or cloud region" fluid />
@@ -376,6 +398,7 @@ onMounted(refresh);
 }
 
 label,
+.label,
 .contact h3 {
   font-weight: 500;
 }
@@ -418,6 +441,10 @@ label,
 
 .add-contact {
   margin-top: 0.75rem;
+}
+
+.review {
+  min-height: 2.5rem;
 }
 
 .inline {

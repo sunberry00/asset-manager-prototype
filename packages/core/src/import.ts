@@ -4,10 +4,20 @@ import { validateLifecycle } from "./lifecycle";
 import type { Persistence } from "./persistence";
 import { validateProtection, type ProtectionGoalKey } from "./protection";
 import { validateRegulatory, type RegulatoryKey } from "./regulatory";
+import { validateReview } from "./review";
 
 export type ValidationErrors = Partial<
   Record<
-    "name" | "mainContact" | "responsible" | "supportContact" | "riskAssessment" | "criticality" | "lifecycle" | "relatedIds" | "additionalContacts",
+    | "name"
+    | "mainContact"
+    | "responsible"
+    | "supportContact"
+    | "riskAssessment"
+    | "criticality"
+    | "lifecycle"
+    | "lastReviewed"
+    | "relatedIds"
+    | "additionalContacts",
     string
   >
 > & {
@@ -47,6 +57,8 @@ export function validateAsset(asset: NewAsset & { id?: string }, existing: Asset
   if (criticality) errors.criticality = criticality;
   const lifecycle = validateLifecycle(asset.lifecycle);
   if (lifecycle) errors.lifecycle = lifecycle;
+  const lastReviewed = validateReview(asset.lastReviewed);
+  if (lastReviewed) errors.lastReviewed = lastReviewed;
   const byId = new Map(existing.map((other) => [other.id, other]));
   const invalid = asset.relatedIds.filter((id) => {
     const other = byId.get(id);
