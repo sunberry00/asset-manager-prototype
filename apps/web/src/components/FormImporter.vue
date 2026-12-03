@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import {
   ASSET_TYPES,
+  CRITICALITY_TIERS,
+  criticalityOf,
   PROTECTION_CLASSES,
   PROTECTION_GOALS,
   REGULATORY_AREAS,
   areNeighbouringTypes,
   defaultLevel,
+  type CriticalityTier,
   type ProtectionGoal,
   type ProtectionRequirement,
   type RegulatoryArea,
@@ -27,7 +30,7 @@ import Select from "primevue/select";
 import Tag from "primevue/tag";
 import Textarea from "primevue/textarea";
 import { computed, onMounted, ref } from "vue";
-import { TYPE_SEVERITY } from "../asset-type";
+import { RISK_SEVERITY, TYPE_SEVERITY } from "../asset-type";
 import ProtectionFieldset from "./ProtectionFieldset.vue";
 import RegulatoryFieldset from "./RegulatoryFieldset.vue";
 
@@ -40,6 +43,7 @@ const editingId = ref("");
 type Draft = NewAsset & {
   regulatory: Required<RegulatoryAssessment>;
   protection: Required<ProtectionRequirement>;
+  criticality: CriticalityTier;
   additionalContacts: RoleContact[];
 };
 
@@ -58,6 +62,7 @@ const assetOptions = computed(() => [
   ...assets.value.map((asset) => ({ label: `${asset.name} (${asset.type})`, value: asset.id }))
 ]);
 const typeOptions = ASSET_TYPES.map((type) => ({ label: type, value: type }));
+const tierOptions = [...CRITICALITY_TIERS].reverse();
 
 const relationOptions = computed(() =>
   assets.value.filter((other) => other.id !== editingId.value && areNeighbouringTypes(draft.value.type, other.type))
@@ -100,6 +105,7 @@ function emptyAsset(): Draft {
     responsible: contact(),
     supportContact: contact(),
     riskAssessment: "",
+    criticality: criticalityOf({}).value as CriticalityTier,
     additionalContacts: [],
     regulatory: fullAssessment(),
     protection: fullProtection(),
@@ -123,7 +129,13 @@ function edit(): void {
   const asset = assets.value.find((other) => other.id === editingId.value);
   const { id: _, ...rest } = asset ?? { id: "", ...emptyAsset() };
   draft.value = JSON.parse(
-    JSON.stringify({ ...emptyAsset(), ...rest, regulatory: fullAssessment(rest.regulatory), protection: fullProtection(rest.protection) })
+    JSON.stringify({
+      ...emptyAsset(),
+      ...rest,
+      regulatory: fullAssessment(rest.regulatory),
+      protection: fullProtection(rest.protection),
+      criticality: criticalityOf(rest).value
+    })
   ) as Draft;
   errors.value = {};
   message.value = "";
@@ -256,6 +268,27 @@ onMounted(refresh);
 
       <Fieldset legend="Risk">
         <div class="grid">
+          <div class="field">
+            <label for="criticality">Criticality</label>
+            <Select
+              v-model="draft.criticality"
+              input-id="criticality"
+              name="criticality"
+              :options="tierOptions"
+              option-label="label"
+              option-value="value"
+              :invalid="!!errors.criticality"
+              fluid
+            >
+              <template #value="{ value }"
+                ><Tag :value="criticalityOf({ criticality: value }).label" :severity="RISK_SEVERITY[criticalityOf({ criticality: value }).risk]"
+              /></template>
+              <template #option="{ option }"
+                ><Tag :value="option.label" :severity="RISK_SEVERITY[option.risk as keyof typeof RISK_SEVERITY]"
+              /></template>
+            </Select>
+            <Message v-if="errors.criticality" class="error" severity="error" size="small" variant="simple">{{ errors.criticality }}</Message>
+          </div>
           <div class="field wide">
             <label for="riskAssessment">Risk assessment <span class="required">*</span></label>
             <Textarea

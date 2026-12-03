@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { createQuery, overallProtection, type Asset, type Contact, type Persistence, type QueryResult } from "core";
+import { createQuery, criticalityOf, overallProtection, type Asset, type Contact, type Persistence, type QueryResult } from "core";
 import Button from "primevue/button";
 import Column from "primevue/column";
 import DataTable from "primevue/datatable";
@@ -57,6 +57,11 @@ async function search(): Promise<void> {
         <Column field="name" header="Affected" />
         <Column header="Type">
           <template #body="{ data }"><Tag :value="data.type" :severity="TYPE_SEVERITY[data.type as keyof typeof TYPE_SEVERITY]" /></template>
+        </Column>
+        <Column header="Criticality">
+          <template #body="{ data }">
+            <Tag :value="criticalityOf(data as Asset).label" :severity="RISK_SEVERITY[criticalityOf(data as Asset).risk]" />
+          </template>
         </Column>
         <Column header="Schutzbedarf">
           <template #body="{ data }">
