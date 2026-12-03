@@ -83,6 +83,7 @@ describe("FormImporter", () => {
     await choose(wrapper, "editing", "hardware-vm");
     expect((wrapper.find("input[name=name]").element as HTMLInputElement).value).toBe("VM");
     await wrapper.find("input[name=name]").setValue("VM production");
+    await wrapper.find("input[name=location]").setValue("Data centre, room 2");
     await wrapper.find("form").trigger("submit");
     await flushPromises();
 
@@ -91,6 +92,7 @@ describe("FormImporter", () => {
         ...vm,
         name: "VM production",
         description: "",
+        location: "Data centre, room 2",
         regulatory: expect.any(Object),
         protection: expect.any(Object),
         criticality: "tier-1",

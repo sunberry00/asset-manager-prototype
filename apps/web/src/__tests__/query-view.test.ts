@@ -84,6 +84,13 @@ describe("QueryView", () => {
     delete assets[1]!.lifecycle;
   });
 
+  it("adds a column for the location when an asset has one", async () => {
+    expect((await search("php 8.4")).findAll("th").map((cell) => cell.text())).not.toContain("Location");
+    assets[0]!.location = "Data centre, room 2";
+    expect(column(await search("php 8.4"), "Location")).toEqual(["Data centre, room 2", ""]);
+    delete assets[0]!.location;
+  });
+
   it("says when nothing matches or nothing depends on the match", async () => {
     expect((await search("Oracle")).text()).toContain("No assets found");
     expect((await search("Backup")).text()).toContain("No services or procedures depend on it");
