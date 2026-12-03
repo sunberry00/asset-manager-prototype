@@ -40,6 +40,14 @@ describe("toMarkdown and fromMarkdown", () => {
     expect(fromMarkdown(markdown)).toEqual(assessed);
   });
 
+  it("round-trip the protection requirement", () => {
+    const assessed: Asset = {
+      ...server,
+      protection: { availability: { level: "high", comment: "Studies can wait a day" }, authenticity: { comment: "" } }
+    };
+    expect(fromMarkdown(toMarkdown(assessed))).toEqual(assessed);
+  });
+
   it("drop the regulated flag of older files", () => {
     expect(fromMarkdown(toMarkdown({ ...server, regulated: true } as Asset))).toEqual(server);
   });

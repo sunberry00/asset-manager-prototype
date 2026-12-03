@@ -1,3 +1,4 @@
+import type { ProtectionRequirement } from "./protection";
 import type { RegulatoryAssessment } from "./regulatory";
 
 /** Asset types, ordered by level: each level relates only to its direct neighbours. */
@@ -29,6 +30,8 @@ export interface Asset {
   /** Optional further contacts, each with its role. */
   additionalContacts?: RoleContact[];
   riskAssessment: string;
+  /** Protection requirement per protection goal. Goals that are missing count as the highest class. */
+  protection?: ProtectionRequirement;
   /** Assessment per regulatory area. Areas that are missing count as the highest risk. */
   regulatory?: RegulatoryAssessment;
   /** n:m relations to assets of a neighbouring level, for example software to hardware. */

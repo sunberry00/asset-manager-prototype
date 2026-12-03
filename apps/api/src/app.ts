@@ -70,7 +70,8 @@ async function readAsset(request: Request): Promise<NewAsset> {
     }),
     riskAssessment: text(body.riskAssessment),
     relatedIds: Array.isArray(body.relatedIds) ? body.relatedIds.filter((id: unknown) => typeof id === "string") : [],
-    ...(typeof body.regulatory === "object" && body.regulatory !== null && { regulatory: body.regulatory })
+    ...(typeof body.regulatory === "object" && body.regulatory !== null && { regulatory: body.regulatory }),
+    ...(typeof body.protection === "object" && body.protection !== null && { protection: body.protection })
   };
 }
 
