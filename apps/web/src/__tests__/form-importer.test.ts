@@ -87,7 +87,15 @@ describe("FormImporter", () => {
     await flushPromises();
 
     expect(persistence.assets).toEqual([
-      { ...vm, name: "VM production", description: "", regulatory: expect.any(Object), protection: expect.any(Object), criticality: "tier-1" }
+      {
+        ...vm,
+        name: "VM production",
+        description: "",
+        regulatory: expect.any(Object),
+        protection: expect.any(Object),
+        criticality: "tier-1",
+        lifecycle: "operation"
+      }
     ]);
     expect(persistence.assets[0]!.regulatory?.dataProtection).toEqual({ level: "art-9", comment: "" });
     expect(wrapper.find("button[type=submit]").text()).toBe("Save changes");
@@ -137,6 +145,17 @@ describe("FormImporter", () => {
       availability: { level: "normal", comment: "Test system without study data" },
       authenticity: { comment: "" }
     });
+  });
+
+  it("starts in operation and stores another lifecycle phase", async () => {
+    const persistence = memory([{ ...vm }]);
+    const wrapper = await mountForm(persistence);
+    await choose(wrapper, "editing", "hardware-vm");
+    expect(wrapper.find("#lifecycle").text()).toBe("Betrieb");
+    await choose(wrapper, "lifecycle", "decommissioned");
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+    expect(persistence.assets[0]!.lifecycle).toBe("decommissioned");
   });
 
   it("starts at Tier 1 and stores a lower criticality", async () => {

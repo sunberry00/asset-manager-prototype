@@ -1,4 +1,4 @@
-import { flushPromises, mount } from "@vue/test-utils";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import type { Asset, AssetType, Persistence } from "core";
 import { describe, expect, it } from "vitest";
 import QueryView from "../components/QueryView.vue";
@@ -32,22 +32,23 @@ async function search(text: string) {
   return wrapper;
 }
 
+/** The cells of the column with the given header, one per row. */
+function column(wrapper: VueWrapper, header: string): string[] {
+  const index = wrapper.findAll("th").findIndex((cell) => cell.text() === header);
+  return wrapper.findAll("tbody tr").map((row) => row.findAll("td")[index]!.text());
+}
+
 describe("QueryView", () => {
   it("lists the match and the affected assets with their contacts", async () => {
     const wrapper = await search("php 8.4");
-    const rows = wrapper.findAll("tbody tr").map((row) => row.findAll("td").map((cell) => cell.text()));
-    expect(rows).toEqual([
-      ["PHP 8.4", "software", "Tier 1 - geschäftskritisch", "sehr hoch", "PHP 8.4 owner PHP 8.4@example.org", "PHP 8.4 lead", "Helpdesk"],
-      [
-        "Data management",
-        "service",
-        "Tier 1 - geschäftskritisch",
-        "sehr hoch",
-        "Data management owner Data management@example.org",
-        "Data management lead",
-        "Helpdesk"
-      ]
-    ]);
+    expect(column(wrapper, "Affected")).toEqual(["PHP 8.4", "Data management"]);
+    expect(column(wrapper, "Type")).toEqual(["software", "service"]);
+    expect(column(wrapper, "Main contact")).toEqual(["PHP 8.4 owner PHP 8.4@example.org", "Data management owner Data management@example.org"]);
+    expect(column(wrapper, "Responsible")).toEqual(["PHP 8.4 lead", "Data management lead"]);
+    expect(column(wrapper, "Support")).toEqual(["Helpdesk", "Helpdesk"]);
+    expect(column(wrapper, "Lifecycle")).toEqual(["Betrieb", "Betrieb"]);
+    expect(column(wrapper, "Criticality")).toEqual(["Tier 1 - geschäftskritisch", "Tier 1 - geschäftskritisch"]);
+    expect(column(wrapper, "Schutzbedarf")).toEqual(["sehr hoch", "sehr hoch"]);
     expect(wrapper.find("a[href='mailto:PHP 8.4@example.org']").exists()).toBe(true);
   });
 
@@ -62,15 +63,25 @@ describe("QueryView", () => {
   it("shows the overall protection requirement of each asset", async () => {
     assets[0]!.protection = { confidentiality: { level: "high" }, integrity: { level: "normal" }, availability: { level: "normal" } };
     const wrapper = await search("php 8.4");
-    expect(wrapper.findAll("tbody tr").map((row) => row.findAll("td")[3]!.text())).toEqual(["hoch", "sehr hoch"]);
+    expect(column(wrapper, "Schutzbedarf")).toEqual(["hoch", "sehr hoch"]);
     delete assets[0]!.protection;
   });
 
   it("shows the criticality tier of each asset", async () => {
     assets[1]!.criticality = "tier-2";
     const wrapper = await search("php 8.4");
-    expect(wrapper.findAll("tbody tr").map((row) => row.findAll("td")[2]!.text())).toEqual(["Tier 1 - geschäftskritisch", "Tier 2"]);
+    expect(column(wrapper, "Criticality")).toEqual(["Tier 1 - geschäftskritisch", "Tier 2"]);
     delete assets[1]!.criticality;
+  });
+
+  it("marks a decommissioned match and shows the lifecycle phase", async () => {
+    assets[0]!.lifecycle = "decommissioned";
+    assets[1]!.lifecycle = "maintenance";
+    const wrapper = await search("php 8.4");
+    expect(wrapper.find(".result-header").text()).toContain("Außerbetriebnahme");
+    expect(column(wrapper, "Lifecycle")).toEqual(["Außerbetriebnahme", "Wartung"]);
+    delete assets[0]!.lifecycle;
+    delete assets[1]!.lifecycle;
   });
 
   it("says when nothing matches or nothing depends on the match", async () => {

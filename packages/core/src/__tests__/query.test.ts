@@ -45,4 +45,12 @@ describe("createQuery", () => {
     const [service] = await query.search("Data management");
     expect(names(service!.affected)).toEqual(["Study export"]);
   });
+
+  it("leaves out decommissioned assets and what depends only through them, but still finds them", async () => {
+    const retired = assets.map((asset) => (asset.id === "data-management" ? { ...asset, lifecycle: "decommissioned" as const } : asset));
+    const search = createQuery({ ...persistence, list: async () => retired }).search;
+    const [result] = await search("PHP 8.4");
+    expect(names(result!.affected)).toEqual([]);
+    expect(names((await search("Data management")).map((found) => found.match))).toEqual(["Data management"]);
+  });
 });
