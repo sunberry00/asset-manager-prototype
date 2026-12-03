@@ -6,22 +6,16 @@ import MultiSelect from "primevue/multiselect";
 import Select from "primevue/select";
 import Tag from "primevue/tag";
 import Textarea from "primevue/textarea";
+import { RISK_SEVERITY } from "../asset-type";
 
 const model = defineModel<Required<RegulatoryAssessment>>({ required: true });
 defineProps<{ errors?: Partial<Record<RegulatoryKey, string>> }>();
 
 const areas = REGULATORY_AREAS as readonly (RegulatoryArea & { key: RegulatoryKey })[];
 
-const SEVERITY: Record<RegulatoryRisk, "success" | "secondary" | "warn" | "danger"> = {
-  low: "success",
-  medium: "secondary",
-  elevated: "warn",
-  high: "danger"
-};
-
 function severityOf(area: RegulatoryArea, value: string | undefined) {
   const level = area.levels.find((candidate) => candidate.value === value);
-  return level && SEVERITY[level.risk];
+  return level && RISK_SEVERITY[level.risk];
 }
 
 /** A comment justifies every level below the default, and is the whole entry where there are no levels. */
@@ -52,7 +46,7 @@ function needsComment(area: RegulatoryArea): boolean {
               <Tag :value="area.levels.find((level) => level.value === value)?.label" :severity="severityOf(area, value)" />
             </template>
             <template #option="{ option }">
-              <Tag :value="option.label" :severity="SEVERITY[option.risk as RegulatoryRisk]" />
+              <Tag :value="option.label" :severity="RISK_SEVERITY[option.risk as RegulatoryRisk]" />
             </template>
           </Select>
           <MultiSelect
