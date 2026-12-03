@@ -34,6 +34,7 @@ describe("regulatory assessment", () => {
     const contact = { name: "Admin" };
     const asset = {
       type: "software" as const,
+      criticality: "tier-2" as const,
       name: "PHP",
       mainContact: contact,
       responsible: contact,

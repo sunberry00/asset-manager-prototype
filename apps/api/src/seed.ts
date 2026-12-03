@@ -19,6 +19,12 @@ interface SeedAsset extends Omit<NewAsset, "relatedIds" | "type" | "mainContact"
 
 const vms = ["vm-prod", "vm-test"];
 
+/** Software that runs from the VM image and keeps no data of its own is recovered with the VM. */
+const fromVmSnapshot = {
+  backup: "Nightly snapshot of the production VM, configuration in the VM image.",
+  disasterRecovery: "Restore the last snapshot, or rebuild the VM and reinstall from the installation notes."
+};
+
 /** Example: the REDCap installation of the IMI, from the virtual machines up to the procedures that run on it. */
 export const SEED: SeedAsset[] = [
   {
@@ -41,6 +47,7 @@ export const SEED: SeedAsset[] = [
     name: "Apache HTTP Server 2.4",
     contacts: [sysadmin, dataManager, serviceDesk],
     riskAssessment: "Exposed to the network, patch promptly.",
+    operatingConcept: fromVmSnapshot,
     relatedKeys: vms
   },
   {
@@ -49,6 +56,7 @@ export const SEED: SeedAsset[] = [
     name: "PHP 8.4",
     contacts: [sysadmin, dataManager, serviceDesk],
     riskAssessment: "Runs REDCap, vulnerabilities affect all study data.",
+    operatingConcept: fromVmSnapshot,
     relatedKeys: vms
   },
   {
@@ -57,6 +65,10 @@ export const SEED: SeedAsset[] = [
     name: "MariaDB 11.4",
     contacts: [dba, dataManager, serviceDesk],
     riskAssessment: "Holds all study data, needs backups and restricted access.",
+    operatingConcept: {
+      backup: "Nightly database dump, copied to the backup storage and kept for 30 days.",
+      disasterRecovery: "Restore the latest dump into a fresh MariaDB on the test VM and switch REDCap over."
+    },
     relatedKeys: vms
   },
   {
@@ -65,6 +77,10 @@ export const SEED: SeedAsset[] = [
     name: "REDCap 15.0",
     contacts: [redcapAdmin, dataManager, serviceDesk],
     riskAssessment: "Electronic data capture for clinical studies.",
+    operatingConcept: {
+      backup: "Uploaded files nightly with the VM snapshot, study data with the MariaDB dump.",
+      disasterRecovery: "Reinstall the same REDCap version, restore the files and the database, then check a test project."
+    },
     relatedKeys: vms
   },
   {

@@ -73,6 +73,14 @@ async function readAsset(request: Request): Promise<NewAsset> {
     ...(body.lifecycle !== undefined && { lifecycle: text(body.lifecycle) }),
     ...(body.location !== undefined && { location: text(body.location) }),
     ...(body.lastReviewed !== undefined && { lastReviewed: text(body.lastReviewed) }),
+    ...(typeof body.operatingConcept === "object" &&
+      body.operatingConcept !== null && {
+        operatingConcept: {
+          backup: text(body.operatingConcept.backup),
+          disasterRecovery: text(body.operatingConcept.disasterRecovery),
+          link: text(body.operatingConcept.link)
+        }
+      }),
     relatedIds: Array.isArray(body.relatedIds) ? body.relatedIds.filter((id: unknown) => typeof id === "string") : [],
     ...(typeof body.regulatory === "object" && body.regulatory !== null && { regulatory: body.regulatory }),
     ...(typeof body.protection === "object" && body.protection !== null && { protection: body.protection })
