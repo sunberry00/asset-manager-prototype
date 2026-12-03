@@ -1,6 +1,7 @@
 import { areNeighbouringTypes, type Asset, type NewAsset } from "./asset";
 import { validateCriticality } from "./criticality";
 import { validateLifecycle } from "./lifecycle";
+import { validateOperatingConcept } from "./operating-concept";
 import type { Persistence } from "./persistence";
 import { validateProtection, type ProtectionGoalKey } from "./protection";
 import { validateRegulatory, type RegulatoryKey } from "./regulatory";
@@ -16,6 +17,9 @@ export type ValidationErrors = Partial<
     | "criticality"
     | "lifecycle"
     | "lastReviewed"
+    | "backup"
+    | "disasterRecovery"
+    | "operatingConceptLink"
     | "relatedIds"
     | "additionalContacts",
     string
@@ -59,6 +63,7 @@ export function validateAsset(asset: NewAsset & { id?: string }, existing: Asset
   if (lifecycle) errors.lifecycle = lifecycle;
   const lastReviewed = validateReview(asset.lastReviewed);
   if (lastReviewed) errors.lastReviewed = lastReviewed;
+  Object.assign(errors, validateOperatingConcept(asset));
   const byId = new Map(existing.map((other) => [other.id, other]));
   const invalid = asset.relatedIds.filter((id) => {
     const other = byId.get(id);

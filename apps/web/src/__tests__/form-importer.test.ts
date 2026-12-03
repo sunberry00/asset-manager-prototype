@@ -59,6 +59,8 @@ describe("FormImporter", () => {
     await wrapper.find("input[name=name]").setValue("PHP 8.4");
     for (const key of ["mainContact", "responsible", "supportContact"]) await wrapper.find(`input[name='${key}.name']`).setValue("Web admin");
     await wrapper.find("textarea[name=riskAssessment]").setValue("Medium");
+    await wrapper.find("textarea[name=backup]").setValue("Nightly snapshot of the VM");
+    await wrapper.find("textarea[name=disasterRecovery]").setValue("Restore the snapshot");
     await wrapper.find("input#related-hardware-vm").setValue(true);
     await wrapper.find("form").trigger("submit");
     await flushPromises();
@@ -147,6 +149,26 @@ describe("FormImporter", () => {
       availability: { level: "normal", comment: "Test system without study data" },
       authenticity: { comment: "" }
     });
+  });
+
+  it("requires backup and disaster recovery for software in Tier 1 only", async () => {
+    const persistence = memory([{ ...vm, type: "software" }]);
+    const wrapper = await mountForm(persistence);
+    await choose(wrapper, "editing", "hardware-vm");
+    await wrapper.find("input[name=operatingConceptLink]").setValue("javascript:alert(1)");
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+    expect(wrapper.findAll(".error").map((error) => error.text())).toEqual([
+      "Backup is required for business-critical software",
+      "Disaster recovery is required for business-critical software",
+      "Link must start with http:// or https://"
+    ]);
+
+    await choose(wrapper, "criticality", "tier-2");
+    await wrapper.find("input[name=operatingConceptLink]").setValue("https://wiki.example.org/php");
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+    expect(persistence.assets[0]!.operatingConcept).toEqual({ link: "https://wiki.example.org/php" });
   });
 
   it("records today as the last review", async () => {

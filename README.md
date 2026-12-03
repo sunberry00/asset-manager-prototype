@@ -28,6 +28,7 @@ An asset has a name, an optional description and these attributes:
 - **Lifecycle:** the phase Planung, Beschaffung/Entwicklung, Betrieb, Wartung or Außerbetriebnahme. Assets without one count as in operation. The Query View still finds decommissioned assets, but never lists them as affected, and does not follow relations through them.
 - **Last review:** the date of the last review. The policy requires one at least once a year: the Form Importer records today with "Reviewed today", and both views mark assets whose last review is more than a year ago, or that were never reviewed.
 - **Criticality:** the importance for operation, research or patient care, from Tier 1 (geschäftskritisch) to Tier 3. The Query View shows it for every affected asset.
+- **Operating concept:** backup, disaster recovery and a link to the full concept. Required for business-critical software, that is software in Tier 1, which includes software without a tier. The Query View shows the disaster recovery and the link when an asset has them.
 - **Regulatorik:** a level per regulatory area: MDR, Datenschutz, Security, AI-Act, GCP, In Verkehrbringung, Lizenz, Verträge, Sonstige Normen and Erfindungsmeldung.
 - **Schutzbedarf:** a class (normal, hoch, sehr hoch) per protection goal: Vertraulichkeit, Integrität, Verfügbarkeit and, where it applies, Authentizität. The overall protection requirement is the highest class of all goals (maximum principle). The Query View shows it for every affected asset.
 
@@ -50,7 +51,7 @@ The model follows the draft IMI policy "Policy - IT Asset Management" (version 0
 | Review at least once a year                             | done, no reminder is sent                                                                                      |
 | Asset types hardware, software, data, service, cloud    | [#43](https://github.com/sunberry00/asset-manager-prototype/issues/43), the prototype has no data or cloud yet |
 | Roles of software assets                                | done, missing roles are a warning                                                                              |
-| Backup and disaster recovery for critical assets        | [#45](https://github.com/sunberry00/asset-manager-prototype/issues/45)                                         |
+| Backup and disaster recovery for critical assets        | done                                                                                                           |
 
 ## Stack
 

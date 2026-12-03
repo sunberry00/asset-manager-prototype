@@ -2,6 +2,7 @@ export * from "./asset";
 export * from "./criticality";
 export * from "./import";
 export * from "./lifecycle";
+export * from "./operating-concept";
 export * from "./persistence";
 export * from "./protection";
 export * from "./query";

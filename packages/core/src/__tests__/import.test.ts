@@ -11,6 +11,7 @@ const base: NewAsset = {
   responsible: contact,
   supportContact: contact,
   riskAssessment: "Medium",
+  operatingConcept: { backup: "Nightly snapshot", disasterRecovery: "Restore the snapshot" },
   relatedIds: []
 };
 const vm: Asset = { ...base, id: "hardware-vm", type: "hardware", name: "VM" };

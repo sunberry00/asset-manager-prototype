@@ -103,6 +103,14 @@ describe("QueryView", () => {
     expect(column(await search("php 8.4"), "Last review")).toEqual(["never", "never"]);
   });
 
+  it("adds a column for disaster recovery with the link to the operating concept", async () => {
+    assets[0]!.operatingConcept = { backup: "Snapshot", disasterRecovery: "Restore the snapshot", link: "https://wiki.example.org/php" };
+    const wrapper = await search("php 8.4");
+    expect(column(wrapper, "Disaster recovery")).toEqual(["Restore the snapshot Operating concept", ""]);
+    expect(wrapper.find("a[href='https://wiki.example.org/php']").exists()).toBe(true);
+    delete assets[0]!.operatingConcept;
+  });
+
   it("says when nothing matches or nothing depends on the match", async () => {
     expect((await search("Oracle")).text()).toContain("No assets found");
     expect((await search("Backup")).text()).toContain("No services or procedures depend on it");

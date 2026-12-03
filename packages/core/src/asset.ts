@@ -1,5 +1,6 @@
 import type { CriticalityTier } from "./criticality";
 import type { LifecyclePhase } from "./lifecycle";
+import type { OperatingConcept } from "./operating-concept";
 import type { ProtectionRequirement } from "./protection";
 import type { RegulatoryAssessment } from "./regulatory";
 
@@ -40,6 +41,8 @@ export interface Asset {
   lifecycle?: LifecyclePhase;
   /** ISO date (YYYY-MM-DD) of the last review. The policy requires one at least once a year. */
   lastReviewed?: string;
+  /** Backup and disaster recovery, required for business-critical software. */
+  operatingConcept?: OperatingConcept;
   /** Protection requirement per protection goal. Goals that are missing count as the highest class. */
   protection?: ProtectionRequirement;
   /** Assessment per regulatory area. Areas that are missing count as the highest risk. */
