@@ -74,12 +74,10 @@ function needsComment(goal: ProtectionGoal): boolean {
           <Message v-if="errors?.[goal.key]" class="error" severity="error" size="small" variant="simple">{{ errors[goal.key] }}</Message>
         </div>
       </div>
-      <div class="goal overall">
-        <span class="goal-label">Overall</span>
-        <span><Tag :value="overall.label" :severity="RISK_SEVERITY[overall.risk]" data-testid="overall-protection" /></span>
-        <span class="hint">The highest class of all goals.</span>
-      </div>
     </div>
+    <p class="overall">
+      Overall, the highest class of all goals: <Tag :value="overall.label" :severity="RISK_SEVERITY[overall.risk]" data-testid="overall-protection" />
+    </p>
   </Fieldset>
 </template>
 
@@ -113,15 +111,7 @@ function needsComment(goal: ProtectionGoal): boolean {
 }
 
 .overall {
-  align-items: center;
-}
-
-.overall .goal-label {
-  padding-top: 0;
-}
-
-.overall .hint {
-  margin: 0;
+  margin: 0.75rem 0 0;
 }
 
 .goal-comment {
