@@ -186,6 +186,27 @@ describe("FormImporter", () => {
     expect(persistence.assets[0]!.criticality).toBe("tier-3");
   });
 
+  it("offers the roles of the policy for software assets", async () => {
+    const persistence = memory([{ ...vm, type: "software", additionalContacts: [{ role: "Security", name: "CISO" }] }]);
+    const wrapper = await mountForm(persistence);
+    await choose(wrapper, "editing", "hardware-vm");
+    expect(wrapper.find("[data-testid=missing-roles]").text()).toContain("Product Owner, Architekt, Entwicklung, Regulatory");
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Add policy roles")!
+      .trigger("click");
+    expect(wrapper.findAll("input[name$='.role']").map((input) => (input.element as HTMLInputElement).value)).toEqual([
+      "Security",
+      "Product Owner",
+      "Architekt",
+      "Entwicklung",
+      "Regulatory"
+    ]);
+    expect(wrapper.find("[data-testid=missing-roles]").exists()).toBe(false);
+    await choose(wrapper, "type", "hardware");
+    expect(wrapper.findAll("datalist#policy-roles option")).toHaveLength(0);
+  });
+
   it("adds, validates and removes further contacts", async () => {
     const persistence = memory([{ ...vm }]);
     const wrapper = await mountForm(persistence);

@@ -22,7 +22,7 @@ Every asset belongs to one of four levels. Relations are n:m and only connect ne
 
 An asset has a name, an optional description and these attributes:
 
-- **Contacts:** a main contact, the person with overall responsibility and a support contact are required. Further contacts carry a role, for example data protection officer.
+- **Contacts:** a main contact, the person with overall responsibility and a support contact are required. Further contacts carry a role, for example data protection officer. For software assets the policy also asks for Product Owner, Architekt, Entwicklung, Security and Regulatory, besides Owner and Support, which are the overall responsible and the support contact. The Form Importer suggests these roles, names the missing ones and adds them with "Add policy roles". A missing role is a warning, not an error.
 - **Risk assessment:** free text on what an outage or a vulnerability means.
 - **Location:** optional, where the asset runs or stands, for example a server room, a data centre or a cloud region.
 - **Lifecycle:** the phase Planung, Beschaffung/Entwicklung, Betrieb, Wartung or Außerbetriebnahme. Assets without one count as in operation. The Query View still finds decommissioned assets, but never lists them as affected, and does not follow relations through them.
@@ -49,7 +49,7 @@ The model follows the draft IMI policy "Policy - IT Asset Management" (version 0
 | Location                                                | done                                                                                                           |
 | Review at least once a year                             | done, no reminder is sent                                                                                      |
 | Asset types hardware, software, data, service, cloud    | [#43](https://github.com/sunberry00/asset-manager-prototype/issues/43), the prototype has no data or cloud yet |
-| Roles of software assets                                | [#44](https://github.com/sunberry00/asset-manager-prototype/issues/44)                                         |
+| Roles of software assets                                | done, missing roles are a warning                                                                              |
 | Backup and disaster recovery for critical assets        | [#45](https://github.com/sunberry00/asset-manager-prototype/issues/45)                                         |
 
 ## Stack
