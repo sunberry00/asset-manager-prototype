@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { createQuery, type Asset, type Contact, type Persistence, type QueryResult } from "core";
+import { createQuery, overallProtection, type Asset, type Contact, type Persistence, type QueryResult } from "core";
 import Button from "primevue/button";
 import Column from "primevue/column";
 import DataTable from "primevue/datatable";
@@ -10,7 +10,7 @@ import Message from "primevue/message";
 import Panel from "primevue/panel";
 import Tag from "primevue/tag";
 import { ref } from "vue";
-import { TYPE_ICON, TYPE_SEVERITY } from "../asset-type";
+import { RISK_SEVERITY, TYPE_ICON, TYPE_SEVERITY } from "../asset-type";
 
 const props = defineProps<{ persistence: Persistence }>();
 
@@ -57,6 +57,14 @@ async function search(): Promise<void> {
         <Column field="name" header="Affected" />
         <Column header="Type">
           <template #body="{ data }"><Tag :value="data.type" :severity="TYPE_SEVERITY[data.type as keyof typeof TYPE_SEVERITY]" /></template>
+        </Column>
+        <Column header="Schutzbedarf">
+          <template #body="{ data }">
+            <Tag
+              :value="overallProtection((data as Asset).protection).label"
+              :severity="RISK_SEVERITY[overallProtection((data as Asset).protection).risk]"
+            />
+          </template>
         </Column>
         <Column
           v-for="[key, label] in [
