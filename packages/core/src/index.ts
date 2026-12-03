@@ -7,3 +7,4 @@ export * from "./protection";
 export * from "./query";
 export * from "./regulatory";
 export * from "./review";
+export * from "./roles";

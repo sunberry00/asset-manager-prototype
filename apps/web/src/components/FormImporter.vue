@@ -20,6 +20,8 @@ import {
   createImport,
   isoDate,
   isReviewOverdue,
+  missingRoles,
+  SOFTWARE_ROLES,
   ValidationError,
   type Asset,
   type NewAsset,
@@ -123,6 +125,12 @@ function emptyAsset(): Draft {
 
 function addContact(): void {
   draft.value.additionalContacts.push({ role: "", name: "", email: "" });
+}
+
+const missing = computed(() => missingRoles(draft.value));
+
+function addMissingRoles(): void {
+  for (const role of missing.value) draft.value.additionalContacts.push({ role, name: "", email: "" });
 }
 
 function removeContact(index: number): void {
@@ -274,6 +282,7 @@ onMounted(refresh);
             v-model="contact.role"
             :name="`additionalContacts.${index}.role`"
             placeholder="Role, for example data protection officer"
+            list="policy-roles"
             :aria-label="`Further contact ${index + 1} role`"
             :invalid="!!errors.additionalContacts && !contact.role.trim()"
             fluid
@@ -306,7 +315,24 @@ onMounted(refresh);
         <Message v-if="errors.additionalContacts" class="error" severity="error" size="small" variant="simple">{{
           errors.additionalContacts
         }}</Message>
-        <Button label="Add contact" icon="pi pi-plus" severity="secondary" outlined size="small" class="add-contact" @click="addContact" />
+        <datalist id="policy-roles">
+          <option v-for="role in draft.type === 'software' ? SOFTWARE_ROLES : []" :key="role" :value="role" />
+        </datalist>
+        <Message v-if="missing.length" severity="warn" size="small" icon="pi pi-users" class="missing-roles" data-testid="missing-roles">
+          The policy asks software assets for contacts in these roles: {{ missing.join(", ") }}
+        </Message>
+        <div class="contact-actions">
+          <Button label="Add contact" icon="pi pi-plus" severity="secondary" outlined size="small" @click="addContact" />
+          <Button
+            v-if="missing.length"
+            label="Add policy roles"
+            icon="pi pi-user-plus"
+            severity="secondary"
+            outlined
+            size="small"
+            @click="addMissingRoles"
+          />
+        </div>
       </Fieldset>
 
       <RegulatoryFieldset v-model="draft.regulatory" :errors="errors.regulatory" />
@@ -439,7 +465,13 @@ label,
   margin-bottom: 0.5rem;
 }
 
-.add-contact {
+.missing-roles {
+  margin-top: 0.75rem;
+}
+
+.contact-actions {
+  display: flex;
+  gap: 0.5rem;
   margin-top: 0.75rem;
 }
 
