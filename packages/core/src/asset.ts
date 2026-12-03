@@ -1,3 +1,4 @@
+import type { CriticalityTier } from "./criticality";
 import type { ProtectionRequirement } from "./protection";
 import type { RegulatoryAssessment } from "./regulatory";
 
@@ -30,6 +31,8 @@ export interface Asset {
   /** Optional further contacts, each with its role. */
   additionalContacts?: RoleContact[];
   riskAssessment: string;
+  /** Importance for operation, research or patient care. Missing counts as Tier 1. */
+  criticality?: CriticalityTier;
   /** Protection requirement per protection goal. Goals that are missing count as the highest class. */
   protection?: ProtectionRequirement;
   /** Assessment per regulatory area. Areas that are missing count as the highest risk. */

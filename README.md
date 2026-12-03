@@ -24,10 +24,11 @@ An asset has a name, an optional description and these attributes:
 
 - **Contacts:** a main contact, the person with overall responsibility and a support contact are required. Further contacts carry a role, for example data protection officer.
 - **Risk assessment:** free text on what an outage or a vulnerability means.
+- **Criticality:** the importance for operation, research or patient care, from Tier 1 (geschäftskritisch) to Tier 3. The Query View shows it for every affected asset.
 - **Regulatorik:** a level per regulatory area: MDR, Datenschutz, Security, AI-Act, GCP, In Verkehrbringung, Lizenz, Verträge, Sonstige Normen and Erfindungsmeldung.
 - **Schutzbedarf:** a class (normal, hoch, sehr hoch) per protection goal: Vertraulichkeit, Integrität, Verfügbarkeit and, where it applies, Authentizität. The overall protection requirement is the highest class of all goals (maximum principle). The Query View shows it for every affected asset.
 
-Regulatorik and Schutzbedarf start at the highest risk. Choosing a lower level needs a comment that justifies it, so a missing assessment never looks harmless. The Form Importer and the API check the same rules.
+Criticality, Regulatorik and Schutzbedarf start at the highest risk, so a missing assessment never looks harmless. For Regulatorik and Schutzbedarf, choosing a lower level needs a comment that justifies it. The Form Importer and the API check the same rules.
 
 Each asset is stored as a Markdown file: the attributes in the YAML frontmatter, the description as the body.
 
@@ -40,7 +41,7 @@ The model follows the draft IMI policy "Policy - IT Asset Management" (version 0
 | ID, name, type, owner                                   | done, the owner is the overall responsible contact                                                             |
 | Compliance tags (NIS2, CRA, EU AI Act, MDR/IVDR, DSGVO) | done as Regulatorik, NIS2 only indirectly through Security (KRITIS)                                            |
 | Schutzbedarf                                            | done                                                                                                           |
-| Criticality, Tier 1 to 3                                | [#39](https://github.com/sunberry00/asset-manager-prototype/issues/39)                                         |
+| Criticality, Tier 1 to 3                                | done                                                                                                           |
 | Lifecycle status                                        | [#40](https://github.com/sunberry00/asset-manager-prototype/issues/40)                                         |
 | Location                                                | [#41](https://github.com/sunberry00/asset-manager-prototype/issues/41)                                         |
 | Review at least once a year                             | [#42](https://github.com/sunberry00/asset-manager-prototype/issues/42)                                         |

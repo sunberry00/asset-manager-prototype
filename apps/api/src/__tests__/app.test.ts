@@ -62,6 +62,8 @@ describe("asset API", () => {
       regulatory: { dataProtection: "A comment is required when Datenschutz differs from Art. 9 Daten" }
     });
 
+    const unknownTier = await call("POST", "/api/assets", { ...server, criticality: "tier-0" });
+    expect((await unknownTier.json()).errors).toEqual({ criticality: "Unknown criticality tier: tier-0" });
     const unprotected = await call("POST", "/api/assets", { ...server, protection: { availability: { level: "normal" } } });
     expect((await unprotected.json()).errors).toEqual({
       protection: { availability: "A comment is required when Verfügbarkeit is below sehr hoch" }

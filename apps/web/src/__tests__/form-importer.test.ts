@@ -87,7 +87,7 @@ describe("FormImporter", () => {
     await flushPromises();
 
     expect(persistence.assets).toEqual([
-      { ...vm, name: "VM production", description: "", regulatory: expect.any(Object), protection: expect.any(Object) }
+      { ...vm, name: "VM production", description: "", regulatory: expect.any(Object), protection: expect.any(Object), criticality: "tier-1" }
     ]);
     expect(persistence.assets[0]!.regulatory?.dataProtection).toEqual({ level: "art-9", comment: "" });
     expect(wrapper.find("button[type=submit]").text()).toBe("Save changes");
@@ -137,6 +137,17 @@ describe("FormImporter", () => {
       availability: { level: "normal", comment: "Test system without study data" },
       authenticity: { comment: "" }
     });
+  });
+
+  it("starts at Tier 1 and stores a lower criticality", async () => {
+    const persistence = memory([{ ...vm }]);
+    const wrapper = await mountForm(persistence);
+    await choose(wrapper, "editing", "hardware-vm");
+    expect(wrapper.find("#criticality").text()).toBe("Tier 1 - geschäftskritisch");
+    await choose(wrapper, "criticality", "tier-3");
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+    expect(persistence.assets[0]!.criticality).toBe("tier-3");
   });
 
   it("adds, validates and removes further contacts", async () => {
