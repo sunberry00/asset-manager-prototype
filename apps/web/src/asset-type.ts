@@ -1,4 +1,4 @@
-import type { AssetType } from "core";
+import type { AssetType, RegulatoryRisk } from "core";
 
 type Severity = "secondary" | "info" | "success" | "warn";
 
@@ -15,4 +15,12 @@ export const TYPE_ICON: Record<AssetType, string> = {
   software: "pi pi-code",
   service: "pi pi-cloud",
   procedure: "pi pi-list-check"
+};
+
+// One colour per risk, shared by the regulatory areas and the protection classes.
+export const RISK_SEVERITY: Record<RegulatoryRisk, "success" | "secondary" | "warn" | "danger"> = {
+  low: "success",
+  medium: "secondary",
+  elevated: "warn",
+  high: "danger"
 };

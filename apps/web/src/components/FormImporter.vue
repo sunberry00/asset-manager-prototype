@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import {
   ASSET_TYPES,
+  PROTECTION_CLASSES,
+  PROTECTION_GOALS,
   REGULATORY_AREAS,
   areNeighbouringTypes,
   defaultLevel,
+  type ProtectionGoal,
+  type ProtectionRequirement,
   type RegulatoryArea,
   type RoleContact,
   type RegulatoryAssessment,
@@ -24,6 +28,7 @@ import Tag from "primevue/tag";
 import Textarea from "primevue/textarea";
 import { computed, onMounted, ref } from "vue";
 import { TYPE_SEVERITY } from "../asset-type";
+import ProtectionFieldset from "./ProtectionFieldset.vue";
 import RegulatoryFieldset from "./RegulatoryFieldset.vue";
 
 const props = defineProps<{ persistence: Persistence }>();
@@ -32,7 +37,11 @@ const emit = defineEmits<{ saved: [asset: Asset] }>();
 const importer = createImport(props.persistence);
 const assets = ref<Asset[]>([]);
 const editingId = ref("");
-type Draft = NewAsset & { regulatory: Required<RegulatoryAssessment>; additionalContacts: RoleContact[] };
+type Draft = NewAsset & {
+  regulatory: Required<RegulatoryAssessment>;
+  protection: Required<ProtectionRequirement>;
+  additionalContacts: RoleContact[];
+};
 
 const draft = ref<Draft>(emptyAsset());
 const errors = ref<ValidationErrors>({});
@@ -65,6 +74,22 @@ function fullAssessment(assessment: RegulatoryAssessment = {}): Required<Regulat
   ) as Required<RegulatoryAssessment>;
 }
 
+/** Every goal with its class, the highest one for required goals, so the form shows and stores it until it is changed. */
+function fullProtection(requirement: ProtectionRequirement = {}): Required<ProtectionRequirement> {
+  return Object.fromEntries(
+    (PROTECTION_GOALS as readonly ProtectionGoal[]).map((goal) => {
+      const entry = requirement[goal.key as keyof ProtectionRequirement] ?? {};
+      const level = entry.level ?? (goal.optional ? undefined : PROTECTION_CLASSES.at(-1)!.value);
+      return [goal.key, { ...(level && { level }), comment: entry.comment ?? "" }];
+    })
+  ) as Required<ProtectionRequirement>;
+}
+
+/** Drops the class of a cleared optional goal, which the select leaves as null. */
+function assessedProtection(requirement: Required<ProtectionRequirement>): ProtectionRequirement {
+  return Object.fromEntries(Object.entries(requirement).map(([key, { level, ...entry }]) => [key, { ...(level && { level }), ...entry }]));
+}
+
 function emptyAsset(): Draft {
   const contact = () => ({ name: "", email: "" });
   return {
@@ -77,6 +102,7 @@ function emptyAsset(): Draft {
     riskAssessment: "",
     additionalContacts: [],
     regulatory: fullAssessment(),
+    protection: fullProtection(),
     relatedIds: []
   };
 }
@@ -96,15 +122,18 @@ async function refresh(): Promise<void> {
 function edit(): void {
   const asset = assets.value.find((other) => other.id === editingId.value);
   const { id: _, ...rest } = asset ?? { id: "", ...emptyAsset() };
-  draft.value = JSON.parse(JSON.stringify({ ...emptyAsset(), ...rest, regulatory: fullAssessment(rest.regulatory) })) as Draft;
+  draft.value = JSON.parse(
+    JSON.stringify({ ...emptyAsset(), ...rest, regulatory: fullAssessment(rest.regulatory), protection: fullProtection(rest.protection) })
+  ) as Draft;
   errors.value = {};
   message.value = "";
 }
 
 async function save(): Promise<void> {
-  const { additionalContacts, ...rest } = draft.value;
+  const { additionalContacts, protection, ...rest } = draft.value;
   const asset: NewAsset = {
     ...rest,
+    protection: assessedProtection(protection),
     ...(additionalContacts.length && { additionalContacts }),
     relatedIds: draft.value.relatedIds.filter((id) => relationOptions.value.some((other) => other.id === id))
   };
@@ -222,6 +251,8 @@ onMounted(refresh);
       </Fieldset>
 
       <RegulatoryFieldset v-model="draft.regulatory" :errors="errors.regulatory" />
+
+      <ProtectionFieldset v-model="draft.protection" :errors="errors.protection" />
 
       <Fieldset legend="Risk">
         <div class="grid">

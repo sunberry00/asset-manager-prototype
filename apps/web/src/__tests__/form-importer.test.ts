@@ -86,7 +86,9 @@ describe("FormImporter", () => {
     await wrapper.find("form").trigger("submit");
     await flushPromises();
 
-    expect(persistence.assets).toEqual([{ ...vm, name: "VM production", description: "", regulatory: expect.any(Object) }]);
+    expect(persistence.assets).toEqual([
+      { ...vm, name: "VM production", description: "", regulatory: expect.any(Object), protection: expect.any(Object) }
+    ]);
     expect(persistence.assets[0]!.regulatory?.dataProtection).toEqual({ level: "art-9", comment: "" });
     expect(wrapper.find("button[type=submit]").text()).toBe("Save changes");
   });
@@ -108,6 +110,33 @@ describe("FormImporter", () => {
       comment: "Only device inventory, no patient data"
     });
     expect(persistence.assets[0]!.regulatory?.aiAct).toEqual({ level: "high", comment: "" });
+  });
+
+  it("assesses the protection requirement and shows the overall class", async () => {
+    const persistence = memory([{ ...vm }]);
+    const wrapper = await mountForm(persistence);
+    await choose(wrapper, "editing", "hardware-vm");
+    expect(wrapper.find("[data-testid=overall-protection]").text()).toBe("sehr hoch");
+    for (const goal of ["confidentiality", "integrity", "availability"]) {
+      await choose(wrapper, `protection.${goal}.level`, "normal");
+      await wrapper.find(`textarea[name='protection.${goal}.comment']`).setValue("Test system without study data");
+    }
+    await choose(wrapper, "protection.authenticity.level", "high");
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+    expect(wrapper.findAll(".error").map((error) => error.text())).toEqual(["A comment is required when Authentizität is below sehr hoch"]);
+    expect(wrapper.find("[data-testid=overall-protection]").text()).toBe("hoch");
+
+    await choose(wrapper, "protection.authenticity.level", null as never);
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+    expect(wrapper.find("[data-testid=overall-protection]").text()).toBe("normal");
+    expect(persistence.assets[0]!.protection).toEqual({
+      confidentiality: { level: "normal", comment: "Test system without study data" },
+      integrity: { level: "normal", comment: "Test system without study data" },
+      availability: { level: "normal", comment: "Test system without study data" },
+      authenticity: { comment: "" }
+    });
   });
 
   it("adds, validates and removes further contacts", async () => {

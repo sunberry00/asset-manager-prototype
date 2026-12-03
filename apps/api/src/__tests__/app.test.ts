@@ -61,6 +61,11 @@ describe("asset API", () => {
     expect((await lowered.json()).errors).toEqual({
       regulatory: { dataProtection: "A comment is required when Datenschutz differs from Art. 9 Daten" }
     });
+
+    const unprotected = await call("POST", "/api/assets", { ...server, protection: { availability: { level: "normal" } } });
+    expect((await unprotected.json()).errors).toEqual({
+      protection: { availability: "A comment is required when Verfügbarkeit is below sehr hoch" }
+    });
     expect(await (await call("GET", "/api/assets")).json()).toEqual([]);
   });
 });
