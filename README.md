@@ -26,6 +26,7 @@ An asset has a name, an optional description and these attributes:
 - **Risk assessment:** free text on what an outage or a vulnerability means.
 - **Location:** optional, where the asset runs or stands, for example a server room, a data centre or a cloud region.
 - **Lifecycle:** the phase Planung, Beschaffung/Entwicklung, Betrieb, Wartung or Außerbetriebnahme. Assets without one count as in operation. The Query View still finds decommissioned assets, but never lists them as affected, and does not follow relations through them.
+- **Last review:** the date of the last review. The policy requires one at least once a year: the Form Importer records today with "Reviewed today", and both views mark assets whose last review is more than a year ago, or that were never reviewed.
 - **Criticality:** the importance for operation, research or patient care, from Tier 1 (geschäftskritisch) to Tier 3. The Query View shows it for every affected asset.
 - **Regulatorik:** a level per regulatory area: MDR, Datenschutz, Security, AI-Act, GCP, In Verkehrbringung, Lizenz, Verträge, Sonstige Normen and Erfindungsmeldung.
 - **Schutzbedarf:** a class (normal, hoch, sehr hoch) per protection goal: Vertraulichkeit, Integrität, Verfügbarkeit and, where it applies, Authentizität. The overall protection requirement is the highest class of all goals (maximum principle). The Query View shows it for every affected asset.
@@ -46,7 +47,7 @@ The model follows the draft IMI policy "Policy - IT Asset Management" (version 0
 | Criticality, Tier 1 to 3                                | done                                                                                                           |
 | Lifecycle status                                        | done                                                                                                           |
 | Location                                                | done                                                                                                           |
-| Review at least once a year                             | [#42](https://github.com/sunberry00/asset-manager-prototype/issues/42)                                         |
+| Review at least once a year                             | done, no reminder is sent                                                                                      |
 | Asset types hardware, software, data, service, cloud    | [#43](https://github.com/sunberry00/asset-manager-prototype/issues/43), the prototype has no data or cloud yet |
 | Roles of software assets                                | [#44](https://github.com/sunberry00/asset-manager-prototype/issues/44)                                         |
 | Backup and disaster recovery for critical assets        | [#45](https://github.com/sunberry00/asset-manager-prototype/issues/45)                                         |
