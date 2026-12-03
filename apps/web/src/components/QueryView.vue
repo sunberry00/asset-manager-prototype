@@ -74,6 +74,16 @@ async function search(): Promise<void> {
           <template #body="{ data }"><Tag :value="data.type" :severity="TYPE_SEVERITY[data.type as keyof typeof TYPE_SEVERITY]" /></template>
         </Column>
         <Column v-if="[match, ...affected].some((asset) => asset.location)" field="location" header="Location" />
+        <Column v-if="[match, ...affected].some((asset) => asset.operatingConcept?.disasterRecovery)" header="Disaster recovery">
+          <template #body="{ data }">
+            <span class="contact">
+              {{ (data as Asset).operatingConcept?.disasterRecovery }}
+              <a v-if="(data as Asset).operatingConcept?.link" :href="(data as Asset).operatingConcept!.link" target="_blank" rel="noopener"
+                >Operating concept</a
+              >
+            </span>
+          </template>
+        </Column>
         <Column header="Last review">
           <template #body="{ data }">
             <Tag

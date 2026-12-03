@@ -12,6 +12,7 @@ import {
   defaultLevel,
   type CriticalityTier,
   type LifecyclePhase,
+  type OperatingConcept,
   type ProtectionGoal,
   type ProtectionRequirement,
   type RegulatoryArea,
@@ -21,6 +22,7 @@ import {
   isoDate,
   isReviewOverdue,
   missingRoles,
+  requiresOperatingConcept,
   SOFTWARE_ROLES,
   ValidationError,
   type Asset,
@@ -52,6 +54,7 @@ type Draft = NewAsset & {
   protection: Required<ProtectionRequirement>;
   criticality: CriticalityTier;
   lifecycle: LifecyclePhase;
+  operatingConcept: Required<OperatingConcept>;
   additionalContacts: RoleContact[];
 };
 
@@ -71,6 +74,8 @@ const assetOptions = computed(() => [
 ]);
 const typeOptions = ASSET_TYPES.map((type) => ({ label: type, value: type }));
 const tierOptions = [...CRITICALITY_TIERS].reverse();
+
+const severityOf = (asset: Asset) => TYPE_SEVERITY[asset.type];
 
 const relationOptions = computed(() =>
   assets.value.filter((other) => other.id !== editingId.value && areNeighbouringTypes(draft.value.type, other.type))
@@ -116,6 +121,7 @@ function emptyAsset(): Draft {
     riskAssessment: "",
     criticality: criticalityOf({}).value as CriticalityTier,
     lifecycle: lifecycleOf({}).value,
+    operatingConcept: { backup: "", disasterRecovery: "", link: "" },
     additionalContacts: [],
     regulatory: fullAssessment(),
     protection: fullProtection(),
@@ -151,7 +157,8 @@ function edit(): void {
       regulatory: fullAssessment(rest.regulatory),
       protection: fullProtection(rest.protection),
       criticality: criticalityOf(rest).value,
-      lifecycle: lifecycleOf(rest).value
+      lifecycle: lifecycleOf(rest).value,
+      operatingConcept: { backup: "", disasterRecovery: "", link: "", ...rest.operatingConcept }
     })
   ) as Draft;
   errors.value = {};
@@ -159,9 +166,11 @@ function edit(): void {
 }
 
 async function save(): Promise<void> {
-  const { additionalContacts, protection, ...rest } = draft.value;
+  const { additionalContacts, protection, operatingConcept, ...rest } = draft.value;
+  const concept = Object.fromEntries(Object.entries(operatingConcept).filter(([, value]) => value.trim()));
   const asset: NewAsset = {
     ...rest,
+    ...(Object.keys(concept).length && { operatingConcept: concept }),
     protection: assessedProtection(protection),
     ...(additionalContacts.length && { additionalContacts }),
     relatedIds: draft.value.relatedIds.filter((id) => relationOptions.value.some((other) => other.id === id))
@@ -378,13 +387,60 @@ onMounted(refresh);
         </div>
       </Fieldset>
 
+      <Fieldset legend="Operating concept">
+        <p class="hint">
+          {{
+            requiresOperatingConcept(draft)
+              ? "Required: the policy asks business-critical software (Tier 1) for backup and disaster recovery."
+              : "Optional for this asset. The policy requires it for business-critical software (Tier 1)."
+          }}
+        </p>
+        <div class="grid">
+          <div class="field">
+            <label for="backup">Backup <span v-if="requiresOperatingConcept(draft)" class="required">*</span></label>
+            <Textarea id="backup" v-model="draft.operatingConcept.backup" name="backup" rows="2" auto-resize :invalid="!!errors.backup" fluid />
+            <Message v-if="errors.backup" class="error" severity="error" size="small" variant="simple">{{ errors.backup }}</Message>
+          </div>
+          <div class="field">
+            <label for="disasterRecovery">Disaster recovery <span v-if="requiresOperatingConcept(draft)" class="required">*</span></label>
+            <Textarea
+              id="disasterRecovery"
+              v-model="draft.operatingConcept.disasterRecovery"
+              name="disasterRecovery"
+              rows="2"
+              auto-resize
+              :invalid="!!errors.disasterRecovery"
+              fluid
+            />
+            <Message v-if="errors.disasterRecovery" class="error" severity="error" size="small" variant="simple">{{
+              errors.disasterRecovery
+            }}</Message>
+          </div>
+          <div class="field wide">
+            <label for="operatingConceptLink">Link to the full operating concept</label>
+            <InputText
+              id="operatingConceptLink"
+              v-model="draft.operatingConcept.link"
+              name="operatingConceptLink"
+              type="url"
+              placeholder="https://"
+              :invalid="!!errors.operatingConceptLink"
+              fluid
+            />
+            <Message v-if="errors.operatingConceptLink" class="error" severity="error" size="small" variant="simple">{{
+              errors.operatingConceptLink
+            }}</Message>
+          </div>
+        </div>
+      </Fieldset>
+
       <Fieldset legend="Related assets">
         <p class="hint">Only assets one level above or below can be related.</p>
         <div class="relations">
           <div v-for="other in relationOptions" :key="other.id" class="inline">
             <Checkbox v-model="draft.relatedIds" :input-id="`related-${other.id}`" :value="other.id" />
             <label :for="`related-${other.id}`">{{ other.name }}</label>
-            <Tag :value="other.type" :severity="TYPE_SEVERITY[other.type]" />
+            <Tag :value="other.type" :severity="severityOf(other)" />
           </div>
         </div>
         <Message v-if="!relationOptions.length" severity="secondary" size="small" variant="simple">No assets of a neighbouring level yet</Message>
