@@ -1,4 +1,5 @@
 export * from "./asset";
+export * from "./criticality";
 export * from "./import";
 export * from "./persistence";
 export * from "./protection";
